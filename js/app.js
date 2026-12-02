@@ -242,6 +242,7 @@
     peek.style.left = px + "px"; peek.style.top = py + "px";
     raf = peek.classList.contains("on") ? requestAnimationFrame(loop) : null;
   }
+  function hidePeek() { peek.classList.remove("on"); }
   function bindPeek() {
     if (!finePointer) return;
     document.querySelectorAll(".list a[data-peek]").forEach(function (a) {
@@ -254,7 +255,8 @@
         if (!raf) raf = requestAnimationFrame(loop);
       });
       a.addEventListener("mousemove", function (e) { tx = e.clientX + Math.min(380, window.innerWidth * 0.26); ty = e.clientY; });
-      a.addEventListener("mouseleave", function () { peek.classList.remove("on"); });
+      a.addEventListener("mouseleave", hidePeek);
+      a.addEventListener("click", hidePeek);
     });
   }
 
@@ -351,6 +353,7 @@
 
   // ---------- router ----------
   function route() {
+    hidePeek();
     var parts = location.hash.replace(/^#\/?/, "").split("/");
     var section = parts[0] === "cinema" ? "entertainment" : parts[0];
     var current = section;
