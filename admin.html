@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>作品管理｜現現設計</title>
+<style>
+:root{--ink:#323333;--gray:#656767;--mute:#9a9c9c;--bronze:#a4896d;--paper:#f3f3f1;--line:#d3d3cf;--warn:#b3412e}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;background:var(--paper);color:var(--ink);font-size:14px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:5}
+header h1{font-size:16px;margin:0 16px 0 0;letter-spacing:.1em}
+button,.btn{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 14px;cursor:pointer;border-radius:3px}
+button:hover{border-color:var(--bronze)}
+button.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+button.primary:hover{background:#000}
+button.danger{color:var(--warn)}
+button:disabled{opacity:.4;cursor:default}
+.status{font-size:13px;color:var(--gray);margin-left:auto}
+.status.ok{color:#3c7a4a}.status.bad{color:var(--warn)}
+.tabs{display:flex;gap:4px}
+.tabs button[aria-selected="true"]{border-color:var(--ink)}
+.layout{display:grid;grid-template-columns:340px 1fr;min-height:calc(100vh - 58px)}
+aside{border-right:1px solid var(--line);overflow:auto;max-height:calc(100vh - 58px);position:sticky;top:58px;background:#fafaf9}
+aside .tools{padding:12px;display:flex;gap:8px;border-bottom:1px solid var(--line)}
+aside input[type=search]{flex:1;padding:7px 10px;border:1px solid var(--line);font:inherit}
+.plist{list-style:none;margin:0;padding:0}
+.plist li{display:grid;grid-template-columns:56px 1fr auto;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid #eee;cursor:pointer}
+.plist li:hover{background:#fff}
+.plist li.sel{background:#fff;box-shadow:inset 3px 0 0 var(--bronze)}
+.plist li.hidden .t{color:var(--mute);text-decoration:line-through}
+.plist img,.plist .noimg{width:56px;height:42px;object-fit:cover;background:#e3e3df;display:block}
+.plist .t{font-weight:500;line-height:1.35}
+.plist .s{color:var(--mute);font-size:12px}
+.plist .mv{display:flex;flex-direction:column;gap:2px}
+.plist .mv button{padding:0 6px;font-size:11px;line-height:16px}
+.star{color:var(--bronze)}
+section.editor{padding:24px 32px 80px;max-width:1100px}
+.empty{color:var(--gray);padding:60px 32px}
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 18px;margin-bottom:18px}
+label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--gray)}
+label.span2{grid-column:span 2}.span4{grid-column:span 4}
+aside .tools button{white-space:nowrap}
+input[type=text],select,textarea{font:inherit;color:var(--ink);padding:8px 10px;border:1px solid var(--line);background:#fff;border-radius:2px;width:100%}
+textarea{min-height:140px;line-height:1.7;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--bronze);outline-offset:-1px}
+.checks{display:flex;gap:22px;align-items:center;flex-direction:row;color:var(--ink)}
+.checks label{flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-size:14px}
+h2{font-size:15px;margin:28px 0 10px;letter-spacing:.08em}
+.hint{color:var(--mute);font-size:12px;margin:4px 0 0}
+.drop{border:1.5px dashed var(--line);padding:22px;text-align:center;color:var(--gray);background:#fff;margin-bottom:14px;border-radius:3px}
+.drop.over{border-color:var(--bronze);background:#f8f4ef}
+.imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.imgs figure{margin:0;background:#fff;border:1px solid var(--line);position:relative}
+.imgs figure.cover{outline:2px solid var(--bronze)}
+.imgs img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#e3e3df}
+.imgs figcaption{display:flex;justify-content:space-between;align-items:center;padding:4px 6px;font-size:11px;color:var(--gray);gap:4px}
+.imgs figcaption span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.imgs .acts{display:flex;gap:2px}
+.imgs .acts button{padding:0 5px;font-size:11px;line-height:18px}
+.badge{position:absolute;top:6px;left:6px;background:var(--bronze);color:#fff;font-size:11px;padding:1px 6px}
+.banner{background:#fff6e5;border-bottom:1px solid #ecd9b5;padding:10px 20px;font-size:13px;line-height:1.7}
+.banner b{font-weight:600}
+@media (max-width:900px){.layout{grid-template-columns:1fr}aside{position:static;max-height:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>現現設計｜作品管理</h1>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="works">作品</button>
+    <button role="tab" aria-selected="false" data-tab="site">公司資訊</button>
+  </div>
+  <button id="btnFolder" class="primary">① 連結網站資料夾</button>
+  <button id="btnSave" disabled>② 儲存變更</button>
+  <button id="btnPreview">預覽網站</button>
+  <span class="status" id="status">尚未連結資料夾</span>
+</header>
+<div class="banner" id="banner">
+  請用 <b>Chrome 或 Edge</b> 直接開啟這個檔案（雙擊 admin.html）。先按「① 連結網站資料夾」選擇整個網站資料夾（裡面有 index.html 的那層），之後新增的圖片會自動縮圖存進 images 資料夾，按「② 儲存變更」會改寫 data/projects.js 與 data/site.js。最後用 GitHub Desktop 推上去，網站就更新了。
+</div>
+
+<div class="layout" id="worksView">
+  <aside>
+    <div class="tools">
+      <input type="search" id="q" placeholder="搜尋作品…" aria-label="搜尋作品">
+      <button id="btnAdd">＋ 新增作品</button>
+    </div>
+    <ul class="plist" id="plist"></ul>
+  </aside>
+  <section class="editor" id="editor"><p class="empty">從左邊選一個作品來編輯，或按「＋ 新增作品」。</p></section>
+</div>
+
+<div id="siteView" hidden>
+  <section class="editor" id="siteEditor"></section>
+</div>
+
+<script src="data/site.js"></script>
+<script src="data/projects.js"></script>
+<script src="data/gallery.js"></script>
+<script>
+(function(){
+"use strict";
+var SITE = JSON.parse(JSON.stringify(window.SITE || {}));
+var GALLERY = window.GALLERY || {};
+var PROJECTS = (window.PROJECTS || []).map(function(p){
+  var c = JSON.parse(JSON.stringify(p));
+  if (!c.images || !c.images.length) c.images = (GALLERY[c.id] || []).slice();
+  return c;
+});
+var CATS = SITE.categories || {interior:"室內",architecture:"建築",art:"藝術與媒體"};
+var root = null;          // FileSystemDirectoryHandle of the site folder
+var blobCache = {};       // "id/name" -> object URL (files written this session or read from folder)
+var sel = null, dirty = false;
+var $ = function(id){ return document.getElementById(id); };
+
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+function setStatus(t, cls){ var s=$("status"); s.textContent=t; s.className="status "+(cls||""); }
+function markDirty(){ dirty=true; $("btnSave").disabled = false; setStatus(root ? "有尚未儲存的變更" : "有變更（尚未連結資料夾，儲存時會改成下載檔案）"); }
+function imgURL(p, name){
+  if (!name) return "";
+  if (/^(https?:|data:)/.test(name)) return name;
+  return blobCache[p.id+"/"+name] || ("images/"+encodeURIComponent(p.id)+"/"+name);
+}
+function slugify(s){
+  var t = String(s||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+  return t || ("project-" + Date.now().toString(36));
+}
+
+// ---------- list ----------
+function renderList(){
+  var q = $("q").value.trim().toLowerCase();
+  $("plist").innerHTML = PROJECTS.map(function(p,i){
+    if (q && (p.title+" "+(p.title_en||"")+" "+p.year).toLowerCase().indexOf(q) < 0) return "";
+    var c = p.cover || p.images[0];
+    return '<li data-i="'+i+'" class="'+(p===sel?"sel ":"")+(p.visible===false?"hidden":"")+'">'+
+      (c ? '<img src="'+esc(imgURL(p,c))+'" alt="" loading="lazy" onerror="this.className=\'noimg\';this.removeAttribute(\'src\')">' : '<span class="noimg"></span>')+
+      '<div><div class="t">'+(p.featured?'<span class="star" title="精選">★ </span>':'')+esc(p.title)+'</div><div class="s">'+esc(p.year)+'　'+esc(CATS[p.category]||p.category)+'　'+p.images.length+' 張</div></div>'+
+      '<div class="mv"><button data-mv="-1" data-i="'+i+'" aria-label="往上移">▲</button><button data-mv="1" data-i="'+i+'" aria-label="往下移">▼</button></div></li>';
+  }).join("");
+}
+$("plist").addEventListener("click", function(e){
+  var mv = e.target.closest("button[data-mv]");
+  if (mv){ e.stopPropagation(); var i=+mv.dataset.i, j=i+(+mv.dataset.mv);
+    if (j<0||j>=PROJECTS.length) return; var t=PROJECTS[i]; PROJECTS[i]=PROJECTS[j]; PROJECTS[j]=t; markDirty(); renderList(); return; }
+  var li = e.target.closest("li"); if (!li) return;
+  sel = PROJECTS[+li.dataset.i]; renderList(); renderEditor();
+});
+$("q").addEventListener("input", renderList);
+$("btnAdd").addEventListener("click", function(){
+  var title = prompt("新作品名稱（例如：新光影城天母 VIP 影廳）");
+  if (!title) return;
+  var id = prompt("資料夾名稱（英文小寫與 - ，會用在網址與 images 資料夾）", slugify(title));
+  if (!id) return;
+  id = slugify(id);
+  if (PROJECTS.some(function(p){return p.id===id;})) { alert("已有同名資料夾："+id); return; }
+  sel = {id:id,title:title,title_en:"",year:String(new Date().getFullYear()),category:"interior",location:"",featured:false,visible:true,summary:"",cover:"",images:[]};
+  PROJECTS.unshift(sel); markDirty(); renderList(); renderEditor();
+});
+
+// ---------- editor ----------
+function renderEditor(){
+  var p = sel, ed = $("editor");
+  if (!p){ ed.innerHTML='<p class="empty">從左邊選一個作品來編輯。</p>'; return; }
+  var catOpts = Object.keys(CATS).map(function(k){ return '<option value="'+k+'"'+(p.category===k?" selected":"")+'>'+esc(CATS[k])+'</option>'; }).join("");
+  var coverName = p.cover || "";
+  var hasCoverFile = coverName && p.images.indexOf(coverName) < 0;
+  ed.innerHTML =
+    '<div class="row">'+
+      '<label class="span2">作品名稱<input type="text" data-f="title" value="'+esc(p.title)+'"></label>'+
+      '<label class="span2">英文名稱<input type="text" data-f="title_en" value="'+esc(p.title_en)+'"></label>'+
+      '<label>年份<input type="text" data-f="year" value="'+esc(p.year)+'"></label>'+
+      '<label>類別<select data-f="category">'+catOpts+'</select></label>'+
+      '<label class="span2">地點<input type="text" data-f="location" value="'+esc(p.location)+'" placeholder="例如：台北 天母"></label>'+
+      '<label class="span4">設計說明<textarea data-f="summary" placeholder="空一行就是新段落">'+esc(p.summary)+'</textarea></label>'+
+      '<div class="checks span4"><label><input type="checkbox" data-f="featured"'+(p.featured?" checked":"")+'> 精選（首頁大圖輪播與精選區，最多前 6 個）</label>'+
+      '<label><input type="checkbox" data-f="visible"'+(p.visible!==false?" checked":"")+'> 在網站上顯示</label></div>'+
+    '</div>'+
+    '<p class="hint">資料夾：images/'+esc(p.id)+'/　網址：#/work/'+esc(p.id)+'</p>'+
+    '<h2>圖片（'+p.images.length+' 張）</h2>'+
+    '<div class="drop" id="drop">把照片拖到這裡，或 <button type="button" id="pick">選擇照片</button><input type="file" id="file" accept="image/*" multiple hidden>'+
+      '<p class="hint">會自動縮到最寬 2400px、存成 JPG，放進 images/'+esc(p.id)+'/。</p></div>'+
+    (hasCoverFile ? '<p class="hint">目前封面：'+esc(coverName)+'（從舊網站轉來的 4:3 封面）。在下面任何一張按「封面」可以換掉。</p>' : '')+
+    '<div class="imgs" id="imgs">'+ (hasCoverFile ? fig(p, coverName, -1) : "") + p.images.map(function(n,i){ return fig(p,n,i); }).join("") +'</div>'+
+    '<h2>其他</h2><button class="danger" id="del">從網站移除這個作品</button> <span class="hint">（只會從清單拿掉，圖片檔案會留在資料夾裡）</span>';
+
+  ed.querySelectorAll("[data-f]").forEach(function(el){
+    el.addEventListener(el.type==="checkbox"?"change":"input", function(){
+      p[el.dataset.f] = el.type==="checkbox" ? el.checked : el.value;
+      markDirty(); renderList();
+    });
+  });
+  $("pick").onclick = function(){ $("file").click(); };
+  $("file").onchange = function(){ addFiles(p, this.files); this.value=""; };
+  var drop = $("drop");
+  drop.addEventListener("dragover", function(e){ e.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", function(){ drop.classList.remove("over"); });
+  drop.addEventListener("drop", function(e){ e.preventDefault(); drop.classList.remove("over"); addFiles(p, e.dataTransfer.files); });
+  $("imgs").addEventListener("click", function(e){
+    var b = e.target.closest("button[data-a]"); if (!b) return;
+    var i = +b.dataset.i, a = b.dataset.a;
+    if (a==="cover"){ p.cover = i<0 ? p.cover : p.images[i]; }
+    if (a==="left" && i>0){ var t=p.images[i-1]; p.images[i-1]=p.images[i]; p.images[i]=t; }
+    if (a==="right" && i<p.images.length-1){ var u=p.images[i+1]; p.images[i+1]=p.images[i]; p.images[i]=u; }
+    if (a==="rm"){ if (p.cover===p.images[i]) p.cover=""; p.images.splice(i,1); }
+    markDirty(); renderEditor(); renderList();
+  });
+  $("del").onclick = function(){
+    if (!confirm("確定把「"+p.title+"」從網站清單移除？\n（圖片檔案不會被刪除）")) return;
+    PROJECTS.splice(PROJECTS.indexOf(p),1); sel=null; markDirty(); renderList(); renderEditor();
+  };
+}
+function fig(p, name, i){
+  var isCover = (p.cover ? p.cover===name : i===0);
+  return '<figure class="'+(isCover?"cover":"")+'">'+(isCover?'<span class="badge">封面</span>':'')+
+    '<img src="'+esc(imgURL(p,name))+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'+
+    '<figcaption><span>'+esc(name)+'</span>'+(i<0?'':'<span class="acts">'+
+    '<button data-a="left" data-i="'+i+'" title="往前">◀</button><button data-a="right" data-i="'+i+'" title="往後">▶</button>'+
+    '<button data-a="cover" data-i="'+i+'" title="設為封面">封面</button><button data-a="rm" data-i="'+i+'" title="從作品移除">✕</button></span>')+
+    '</figcaption></figure>';
+}
+
+// ---------- images ----------
+function resizeToJpeg(file){
+  return new Promise(function(res, rej){
+    var url = URL.createObjectURL(file), im = new Image();
+    im.onload = function(){
+      var w = im.naturalWidth, h = im.naturalHeight, max = 2400;
+      if (w > max){ h = Math.round(h*max/w); w = max; }
+      var c = document.createElement("canvas"); c.width=w; c.height=h;
+      var g = c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,w,h); g.drawImage(im,0,0,w,h);
+      URL.revokeObjectURL(url);
+      c.toBlob(function(b){ b ? res(b) : rej(new Error("轉檔失敗")); }, "image/jpeg", 0.85);
+    };
+    im.onerror = function(){ URL.revokeObjectURL(url); rej(new Error("無法讀取 "+file.name)); };
+    im.src = url;
+  });
+}
+function nextName(p){
+  var max = 0;
+  p.images.forEach(function(n){ var m = /^(\d+)\.jpg$/i.exec(n); if (m) max = Math.max(max, +m[1]); });
+  return function(){ max++; return (max<10?"0":"")+max+".jpg"; };
+}
+async function addFiles(p, files){
+  files = Array.prototype.filter.call(files||[], function(f){ return /^image\//.test(f.type); });
+  if (!files.length) return;
+  if (!root){ alert("請先按「① 連結網站資料夾」，圖片才能存進 images 資料夾。"); return; }
+  try {
+    var imagesDir = await root.getDirectoryHandle("images", {create:true});
+    var dir = await imagesDir.getDirectoryHandle(p.id, {create:true});
+    var gen = nextName(p);
+    for (var k=0;k<files.length;k++){
+      setStatus("處理圖片 "+(k+1)+"/"+files.length+"…");
+      var blob = await resizeToJpeg(files[k]);
+      var name = gen();
+      var fh = await dir.getFileHandle(name, {create:true});
+      var w = await fh.createWritable(); await w.write(blob); await w.close();
+      blobCache[p.id+"/"+name] = URL.createObjectURL(blob);
+      p.images.push(name);
+    }
+    markDirty(); renderEditor(); renderList();
+    setStatus("已加入 "+files.length+" 張圖片（記得按儲存）");
+  } catch(err){ setStatus("圖片處理失敗："+err.message, "bad"); }
+}
+
+// ---------- site info ----------
+function renderSite(){
+  var c = SITE.contact || (SITE.contact = {});
+  var svc = (SITE.services||[]).map(function(s){ return s.title+"｜"+s.text; }).join("\n");
+  $("siteEditor").innerHTML =
+    '<div class="row">'+
+    '<label>中文名稱<input type="text" data-s="name_zh" value="'+esc(SITE.name_zh)+'"></label>'+
+    '<label>英文名稱<input type="text" data-s="name_en" value="'+esc(SITE.name_en)+'"></label>'+
+    '<label class="span2">公司全名<input type="text" data-s="company" value="'+esc(SITE.company)+'"></label>'+
+    '<label class="span2">標語<input type="text" data-s="tagline" value="'+esc(SITE.tagline)+'"></label>'+
+    '<label class="span4">首頁簡介<textarea data-s="intro" style="min-height:90px">'+esc(SITE.intro)+'</textarea></label>'+
+    '<label class="span4">關於（空一行分段）<textarea data-s="about" style="min-height:200px">'+esc((SITE.about||[]).join("\n\n"))+'</textarea></label>'+
+    '<label class="span4">服務項目（一行一項，格式：名稱｜說明）<textarea data-s="services">'+esc(svc)+'</textarea></label>'+
+    '</div><h2>聯絡資訊</h2><div class="row">'+
+    '<label>電話<input type="text" data-c="phone" value="'+esc(c.phone)+'"></label>'+
+    '<label>Email<input type="text" data-c="email" value="'+esc(c.email)+'"></label>'+
+    '<label>LINE ID<input type="text" data-c="line" value="'+esc(c.line)+'"></label>'+
+    '<label>營業時間<input type="text" data-c="hours" value="'+esc(c.hours)+'"></label>'+
+    '<label class="span4">地址<input type="text" data-c="address" value="'+esc(c.address)+'"></label></div>';
+  $("siteEditor").querySelectorAll("[data-s],[data-c]").forEach(function(el){
+    el.addEventListener("input", function(){
+      if (el.dataset.c) c[el.dataset.c] = el.value;
+      else if (el.dataset.s==="about") SITE.about = el.value.split(/\n\s*\n/).map(function(t){return t.trim();}).filter(Boolean);
+      else if (el.dataset.s==="services") SITE.services = el.value.split("\n").map(function(l){ var a=l.split(/[｜|]/); return {title:(a[0]||"").trim(), text:(a.slice(1).join("｜")||"").trim()}; }).filter(function(s){return s.title;});
+      else SITE[el.dataset.s] = el.value;
+      markDirty();
+    });
+  });
+}
+document.querySelectorAll(".tabs button").forEach(function(b){
+  b.addEventListener("click", function(){
+    document.querySelectorAll(".tabs button").forEach(function(x){ x.setAttribute("aria-selected", String(x===b)); });
+    var site = b.dataset.tab==="site";
+    $("worksView").hidden = site; $("siteView").hidden = !site;
+    if (site) renderSite();
+  });
+});
+
+// ---------- folder + save ----------
+$("btnFolder").addEventListener("click", async function(){
+  if (!window.showDirectoryPicker){ alert("這個瀏覽器不支援直接存檔，請改用 Chrome 或 Edge。\n（仍可編輯，儲存時會改成下載檔案。）"); return; }
+  try {
+    var h = await window.showDirectoryPicker({mode:"readwrite"});
+    try { await h.getFileHandle("index.html"); } catch(e){ alert("這個資料夾裡沒有 index.html，請選網站最上層的資料夾。"); return; }
+    root = h;
+    $("btnFolder").textContent = "已連結：" + h.name;
+    setStatus(dirty ? "已連結，有尚未儲存的變更" : "已連結資料夾", "ok");
+    $("btnSave").disabled = !dirty;
+  } catch(e){ if (e.name !== "AbortError") setStatus("連結失敗："+e.message, "bad"); }
+});
+
+function projectsJS(){
+  var list = PROJECTS.map(function(p){
+    var o = {id:p.id,title:p.title,title_en:p.title_en||"",year:p.year||"",category:p.category,location:p.location||"",
+      featured:!!p.featured,visible:p.visible!==false,summary:p.summary||"",cover:p.cover||"",images:p.images||[]};
+    return "  " + JSON.stringify(o);
+  });
+  return "// 作品資料：建議用 admin.html（作品管理）編輯，存檔時會自動改寫這個檔案。\n" +
+         "// images 沒填的作品，會讀 data/gallery.js（舊網站圖片下載腳本自動產生）。\n" +
+         "window.PROJECTS = [\n" + list.join(",\n") + "\n];\n";
+}
+function siteJS(){
+  return "// 公司資訊：直接改這裡的文字即可（也可以用 admin.html 的「公司資訊」分頁編輯）\nwindow.SITE = " + JSON.stringify(SITE, null, 2) + ";\n";
+}
+async function writeFile(dirHandle, name, text){
+  var fh = await dirHandle.getFileHandle(name, {create:true});
+  var w = await fh.createWritable(); await w.write(new Blob([text], {type:"text/javascript"})); await w.close();
+}
+function download(name, text){
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], {type:"text/javascript"})); a.download = name; a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+}
+$("btnSave").addEventListener("click", async function(){
+  var bad = PROJECTS.filter(function(p){ return !p.title || !p.id; });
+  if (bad.length){ alert("有作品沒有名稱，請先補上。"); return; }
+  try {
+    if (root){
+      var data = await root.getDirectoryHandle("data", {create:true});
+      await writeFile(data, "projects.js", projectsJS());
+      await writeFile(data, "site.js", siteJS());
+      dirty = false; $("btnSave").disabled = true;
+      setStatus("已儲存 "+new Date().toLocaleTimeString()+"　下一步：用 GitHub Desktop 推上去", "ok");
+    } else {
+      download("projects.js", projectsJS()); download("site.js", siteJS());
+      setStatus("已下載 projects.js 與 site.js，請放進網站的 data 資料夾覆蓋舊檔", "ok");
+    }
+  } catch(e){ setStatus("儲存失敗："+e.message, "bad"); }
+});
+$("btnPreview").addEventListener("click", function(){
+  if (dirty) alert("預覽會讀取「已儲存」的資料；剛改的內容請先按儲存再預覽。");
+  window.open("index.html", "_blank");
+});
+window.addEventListener("beforeunload", function(e){ if (dirty){ e.preventDefault(); e.returnValue=""; } });
+
+renderList();
+})();
+</script>
+</body>
+</html>

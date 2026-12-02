@@ -1,0 +1,330 @@
+/* 現現設計 NOWxNOW — site script (no build step, no dependencies) */
+(function () {
+  "use strict";
+  var SITE = window.SITE || {};
+  var GALLERY = window.GALLERY || {};
+  var CATS = SITE.categories || {};
+  var CAT_KEYS = Object.keys(CATS);
+  var ALL = (window.PROJECTS || []).filter(function (p) { return p.visible !== false; });
+  var BY_ID = {};
+  ALL.forEach(function (p) { BY_ID[p.id] = p; });
+  var main = document.getElementById("main");
+  var topbar = document.querySelector(".topbar");
+  var heroTimer = null;
+  var filter = "all";
+  var view = "list";
+  var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------- helpers ----------
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function src(p, name) {
+    if (!name) return "";
+    if (/^(https?:|data:|\/)/.test(name)) return name;
+    return "images/" + encodeURIComponent(p.id) + "/" + name;
+  }
+  function gallery(p) {
+    var list = (p.images && p.images.length) ? p.images : (GALLERY[p.id] || []);
+    return list.map(function (n) { return src(p, n); });
+  }
+  function cover(p) {
+    if (p.cover) return src(p, p.cover);
+    return gallery(p)[0] || "";
+  }
+  // "projectId/file.jpg" -> url (falls back to the project's cover)
+  function ref(r) {
+    if (!r) return "";
+    if (/^(https?:|data:|images\/)/.test(r)) return r;
+    var i = r.indexOf("/"), p = BY_ID[r.slice(0, i)];
+    if (!p) return "";
+    var name = r.slice(i + 1), g = gallery(p);
+    var hit = g.filter(function (u) { return u.slice(-name.length - 1) === "/" + name || u === name; })[0];
+    return hit || src(p, name);
+  }
+  function paras(text) {
+    return String(text || "").split(/\n+/).filter(Boolean).map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("");
+  }
+  function lines(text) { return esc(text).replace(/\n/g, "<br>"); }
+  function img(url, alt, eager) {
+    if (!url) return '<span class="fallback">' + esc(alt) + "</span>";
+    return '<img src="' + esc(url) + '" alt="' + esc(alt) + '"' + (eager ? "" : ' loading="lazy"') +
+      ' decoding="async" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'fallback\',textContent:this.alt}))">';
+  }
+  function link(p) { return "#/work/" + encodeURIComponent(p.id); }
+
+  // ---------- home sections ----------
+  function heroHTML() {
+    var h = SITE.hero || {};
+    var slides = (h.slides || []).map(ref).filter(Boolean);
+    if (!slides.length) slides = ALL.filter(function (p) { return p.featured; }).map(cover).filter(Boolean);
+    var cinemaProject = BY_ID["cmk-ximen"];
+    return '<section class="hero" aria-label="開場">' +
+      slides.map(function (u, i) {
+        return '<div class="slide' + (i === 0 ? " on" : "") + '">' + img(u, "影城空間", i === 0) + "</div>";
+      }).join("") +
+      '<div class="hero-copy"><div>' +
+        "<h1>" + lines(h.title || SITE.tagline) + "</h1>" +
+        (h.sub ? '<p class="sub">' + esc(h.sub) + "</p>" : "") +
+        '<div class="ctas"><a class="btn fill" href="#/cinema">影城設計經驗</a><a class="btn" href="#/works">全部作品</a></div>' +
+      "</div>" +
+      '<div class="reel">' + (cinemaProject ? '<a href="' + link(cinemaProject) + '">' + esc(cinemaProject.title) + "　" + esc(cinemaProject.year) + "</a>" : "") +
+        '<div class="bars" aria-hidden="true">' + slides.map(function (_, i) { return '<span class="' + (i === 0 ? "on" : "") + '"><i></i></span>'; }).join("") + "</div>" +
+      "</div></div></section>";
+  }
+
+  function cinemaHTML() {
+    var c = SITE.cinema;
+    if (!c) return "";
+    var pic = ref(c.image);
+    return '<section class="sec cinema" id="cinema"><div class="wrap">' +
+      '<div class="cine-top"><div><h2>' + lines(c.title) + '</h2><p class="lede">' + esc(c.text) + "</p></div>" +
+        (pic ? '<figure class="cine-pic" style="margin:0">' + img(pic, c.caption || "影城") + (c.caption ? "<figcaption>" + esc(c.caption) + "</figcaption>" : "") + "</figure>" : "") +
+      "</div>" +
+      '<div class="points">' + (c.points || []).map(function (pt) {
+        return "<div><h3>" + esc(pt.title) + "</h3><p>" + esc(pt.text) + "</p></div>";
+      }).join("") + "</div>" +
+      '<div class="track">' + (c.items || []).map(function (it) {
+        var inner = "<b>" + esc(it.name) + "</b><span>" + esc(it.note || "") + "</span>";
+        return it.link && BY_ID[it.link] ? '<a href="' + link(BY_ID[it.link]) + '">' + inner + "</a>" : "<div>" + inner + "</div>";
+      }).join("") + "</div>" +
+      (c.founder ? '<p class="founder">' + esc(c.founder) + "</p>" : "") +
+      "</div></section>";
+  }
+
+  function card(p) {
+    return '<a href="' + link(p) + '"><div class="ph">' + img(cover(p), p.title) + "</div>" +
+      '<div class="cap"><h3>' + esc(p.title) + '</h3><span class="yr">' + esc(p.year) + "</span>" +
+      (p.title_en ? '<span class="en">' + esc(p.title_en) + "</span>" : "") + "</div></a>";
+  }
+
+  function selectedHTML() {
+    var sel = ALL.filter(function (p) { return p.featured && p.id !== "cmk-ximen"; }).slice(0, 4);
+    if (!sel.length) return "";
+    return '<section class="sec" id="selected"><div class="wrap">' +
+      '<div class="head"><h2>精選作品 <span class="en">Selected Works</span></h2><p>飯店、建築帷幕、廠房與新媒體攝影棚：影城之外，我們也處理各種需要整合建築與室內的複雜空間。</p></div>' +
+      '<div class="sel">' + sel.map(card).join("") + "</div></div></section>";
+  }
+
+  function worksInner() {
+    var list = ALL.filter(function (p) { return filter === "all" || p.category === filter; });
+    if (view === "grid") return '<div class="grid">' + list.map(card).join("") + "</div>";
+    return '<ul class="list">' + list.map(function (p) {
+      return '<li><a href="' + link(p) + '" data-peek="' + esc(cover(p)) + '">' +
+        '<span class="y">' + esc(p.year) + "</span>" +
+        '<span class="t">' + esc(p.title) + (p.title_en ? "<small>" + esc(p.title_en) + "</small>" : "") + "</span>" +
+        '<span class="c">' + esc(CATS[p.category] || "") + "</span>" +
+        '<span class="l">' + esc(p.location || "") + "</span></a></li>";
+    }).join("") + "</ul>";
+  }
+
+  function worksHTML() {
+    var btns = '<li><button type="button" data-f="all" aria-pressed="' + (filter === "all") + '">全部<span class="n">' + ALL.length + "</span></button></li>" +
+      CAT_KEYS.map(function (k) {
+        var n = ALL.filter(function (p) { return p.category === k; }).length;
+        return n ? '<li><button type="button" data-f="' + k + '" aria-pressed="' + (filter === k) + '">' + esc(CATS[k]) + '<span class="n">' + n + "</span></button></li>" : "";
+      }).join("");
+    return '<section class="sec" id="works" style="padding-top:0"><div class="wrap">' +
+      '<div class="head"><h2>全部作品 <span class="en">Works ' + (SITE.since || "") + "–" + new Date().getFullYear() + "</span></h2>" +
+      '<div class="tools"><ul class="filters" aria-label="作品分類">' + btns + "</ul>" +
+      '<div class="view" aria-label="顯示方式"><button type="button" data-v="list" aria-pressed="' + (view === "list") + '">列表</button><button type="button" data-v="grid" aria-pressed="' + (view === "grid") + '">圖片</button></div></div></div>' +
+      '<div id="worksInner">' + worksInner() + "</div></div></section>";
+  }
+
+  function studioHTML() {
+    var yrs = SITE.since ? (new Date().getFullYear() - (+SITE.since)) : 0;
+    var facts = [[SITE.since, "創立，渥可設計時期起算"], [yrs ? yrs + "+" : "", "年設計與施工經驗"],
+      [String(ALL.length), "件代表作品"], [String((SITE.services || []).length), "項專業服務"]].filter(function (f) { return f[0]; });
+    return '<section class="sec" id="about"><div class="wrap">' +
+      '<div class="head"><h2>關於現現 <span class="en">Studio</span></h2></div>' +
+      '<div class="studio-top"><p class="big">' + esc(SITE.intro) + '</p><div class="body">' +
+        (SITE.about || []).map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("") + "</div></div>" +
+      '<div class="facts">' + facts.map(function (f) { return "<div><strong>" + esc(f[0]) + "</strong><span>" + esc(f[1]) + "</span></div>"; }).join("") + "</div>" +
+      '<div class="services">' + (SITE.services || []).map(function (s) { return "<div><h3>" + esc(s.title) + "</h3><p>" + esc(s.text) + "</p></div>"; }).join("") + "</div>" +
+      ((SITE.clients || []).length ? '<div class="credits"><h3>合作業主</h3><ul>' + SITE.clients.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ul></div>" : "") +
+      "</div></section>";
+  }
+
+  function contactHTML() {
+    var c = SITE.contact || {};
+    var rows = [];
+    function tel(n) { return '<a href="tel:' + esc(n.replace(/[^\d+]/g, "")) + '">' + esc(n) + "</a>"; }
+    if (c.phone) rows.push(["電話", tel(c.phone)]);
+    if (c.mobile) rows.push(["手機", tel(c.mobile)]);
+    if (c.fax) rows.push(["傳真", esc(c.fax)]);
+    if (c.line) rows.push(["LINE", esc(c.line)]);
+    if (c.address) rows.push(["地址", esc(c.address) + (c.address_en ? '<br><span class="addr-en">' + esc(c.address_en) + "</span>" : "")]);
+    rows.push(["公司", esc(SITE.company) + (c.taxid ? '<br><span class="addr-en">統一編號 ' + esc(c.taxid) + "</span>" : "")]);
+    return '<section class="sec contact" id="contact"><div class="wrap">' +
+      '<div class="head"><h2>提案聯繫 <span class="en">Contact</span></h2></div>' +
+      '<div class="contact-grid"><div>' + (c.email ? '<a class="mail" href="mailto:' + esc(c.email) + '">' + esc(c.email) + "</a>" : "") +
+      '<p class="note">影城改裝評估、新案洽詢或作品集索取，歡迎來信或來電。</p></div>' +
+      "<dl>" + rows.map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + r[1] + "</dd>"; }).join("") + "</dl></div></div></section>";
+  }
+
+  function renderHome(scrollTo) {
+    main.innerHTML = heroHTML() + cinemaHTML() + selectedHTML() + worksHTML() + studioHTML() + contactHTML();
+    bindWorks();
+    startHero();
+    document.title = (SITE.name_zh || "") + " NOWxNOW｜影城規畫、建築與室內裝修設計";
+    if (scrollTo) {
+      var el = document.getElementById(scrollTo);
+      if (el) requestAnimationFrame(function () { el.scrollIntoView(); });
+    } else window.scrollTo(0, 0);
+    onScroll();
+  }
+
+  function bindWorks() {
+    var sec = document.getElementById("works");
+    if (!sec) return;
+    sec.querySelectorAll(".filters button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        filter = b.getAttribute("data-f");
+        sec.querySelectorAll(".filters button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+        document.getElementById("worksInner").innerHTML = worksInner();
+        bindPeek();
+      });
+    });
+    sec.querySelectorAll(".view button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        view = b.getAttribute("data-v");
+        sec.querySelectorAll(".view button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+        document.getElementById("worksInner").innerHTML = worksInner();
+        bindPeek();
+      });
+    });
+    bindPeek();
+  }
+
+  // hover preview that follows the cursor in the works list
+  var peek = document.getElementById("peek"), peekImg = peek.querySelector("img");
+  var px = 0, py = 0, tx = 0, ty = 0, raf = null;
+  function loop() {
+    px += (tx - px) * 0.18; py += (ty - py) * 0.18;
+    peek.style.left = px + "px"; peek.style.top = py + "px";
+    raf = peek.classList.contains("on") ? requestAnimationFrame(loop) : null;
+  }
+  function bindPeek() {
+    if (!finePointer) return;
+    document.querySelectorAll(".list a[data-peek]").forEach(function (a) {
+      a.addEventListener("mouseenter", function (e) {
+        var u = a.getAttribute("data-peek");
+        if (!u) return;
+        peekImg.src = u;
+        if (!peek.classList.contains("on")) { px = tx = e.clientX + Math.min(380, window.innerWidth * 0.26); py = ty = e.clientY; }
+        peek.classList.add("on");
+        if (!raf) raf = requestAnimationFrame(loop);
+      });
+      a.addEventListener("mousemove", function (e) { tx = e.clientX + Math.min(380, window.innerWidth * 0.26); ty = e.clientY; });
+      a.addEventListener("mouseleave", function () { peek.classList.remove("on"); });
+    });
+  }
+
+  function startHero() {
+    clearTimeout(heroTimer);
+    var hero = main.querySelector(".hero");
+    if (!hero) return;
+    var slides = hero.querySelectorAll(".slide"), bars = hero.querySelectorAll(".bars span"), i = 0, dur = 7000;
+    if (slides.length < 2 || reduced) return;
+    hero.style.setProperty("--dur", dur / 1000 + "s");
+    function next() {
+      if (!document.body.contains(hero)) return;
+      slides[i].classList.remove("on");
+      bars[i].classList.remove("on"); bars[i].classList.add("done");
+      i = (i + 1) % slides.length;
+      if (i === 0) bars.forEach(function (b) { b.classList.remove("done"); });
+      slides[i].classList.add("on");
+      void bars[i].offsetWidth; bars[i].classList.add("on");
+      heroTimer = setTimeout(next, dur);
+    }
+    heroTimer = setTimeout(next, dur);
+  }
+
+  // ---------- project page ----------
+  function renderProject(id) {
+    clearTimeout(heroTimer);
+    var idx = ALL.findIndex(function (p) { return p.id === id; });
+    if (idx < 0) { location.hash = "#/works"; return; }
+    var p = ALL[idx], g = gallery(p), cv = cover(p), next = ALL[(idx + 1) % ALL.length];
+    var heroImg = g[0] || cv;
+    var metaRows = [["年份", p.year], ["類別", CATS[p.category] || p.category], ["地點", p.location], ["圖片", g.length ? g.length + " 張" : ""]]
+      .filter(function (r) { return r[1]; });
+    var rest = g.slice(heroImg === g[0] ? 1 : 0);
+    main.innerHTML =
+      '<section class="p-hero">' + img(heroImg, p.title, true) +
+        '<div class="p-title"><a class="back" href="#/works">← 全部作品</a><h1>' + esc(p.title) + "</h1>" +
+        (p.title_en ? '<p class="en">' + esc(p.title_en) + "</p>" : "") + "</div></section>" +
+      '<section class="p-body"><dl class="meta">' + metaRows.map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + esc(r[1]) + "</dd>"; }).join("") + "</dl>" +
+        '<div class="p-text">' + (p.summary ? paras(p.summary) : "") + "</div></section>" +
+      (rest.length ? '<div class="gallery">' + rest.map(function (u, i) {
+        return '<button type="button" class="' + (i % 3 === 0 ? "full" : "half") + '" data-i="' + i + '" aria-label="放大第 ' + (i + 1) + ' 張">' + img(u, p.title + " " + (i + 1)) + "</button>";
+      }).join("") + "</div>" : "") +
+      '<a class="next" href="' + link(next) + '">' + img(cover(next), next.title) + "<div><small>下一個作品</small><b>" + esc(next.title) + "</b></div></a>";
+    main.querySelectorAll(".gallery button").forEach(function (b) {
+      b.addEventListener("click", function () { openLB(rest, +b.getAttribute("data-i"), b); });
+    });
+    document.title = p.title + "｜" + (SITE.name_zh || "") + " NOWxNOW";
+    window.scrollTo(0, 0);
+    main.focus({ preventScroll: true });
+    onScroll();
+  }
+
+  // ---------- lightbox ----------
+  var lb = document.getElementById("lightbox"), lbImg = lb.querySelector("img"), lbCount = lb.querySelector(".lb-count");
+  var lbList = [], lbI = 0, lbReturn = null;
+  function showLB() { lbImg.src = lbList[lbI]; lbCount.textContent = (lbI + 1) + " / " + lbList.length; }
+  function openLB(list, i, from) { lbList = list; lbI = i; lbReturn = from; showLB(); lb.hidden = false; lb.querySelector(".lb-close").focus(); document.body.style.overflow = "hidden"; }
+  function closeLB() { lb.hidden = true; document.body.style.overflow = ""; if (lbReturn) lbReturn.focus(); }
+  function step(d) { lbI = (lbI + d + lbList.length) % lbList.length; showLB(); }
+  lb.querySelector(".lb-close").addEventListener("click", closeLB);
+  lb.querySelector(".lb-prev").addEventListener("click", function () { step(-1); });
+  lb.querySelector(".lb-next").addEventListener("click", function () { step(1); });
+  lb.addEventListener("click", function (e) { if (e.target === lb) closeLB(); });
+  document.addEventListener("keydown", function (e) {
+    if (lb.hidden) return;
+    if (e.key === "Escape") closeLB();
+    if (e.key === "ArrowLeft") step(-1);
+    if (e.key === "ArrowRight") step(1);
+  });
+
+  // ---------- chrome: logo, footer, scroll ----------
+  (function () {
+    if (SITE.logo) {
+      var l = '<img class="logo-img" src="' + esc(SITE.logo) + '" alt="NOWxNOW Interiors">';
+      document.querySelector("#brand .mark").outerHTML = l;
+    }
+    var c = SITE.contact || {};
+    document.getElementById("footInfo").innerHTML = "<strong>" + esc(SITE.company) + "</strong>" + (SITE.team ? "　" + esc(SITE.team) : "") + "<br>" +
+      esc(c.address || "") + "<br>" +
+      [c.phone ? "電話 " + c.phone : "", c.fax ? "傳真 " + c.fax : "", c.email].filter(Boolean).map(esc).join("　") + "<br>" +
+      (c.taxid ? "統一編號 " + esc(c.taxid) + "　" : "") + "© " + (SITE.since ? SITE.since + "–" : "") + new Date().getFullYear() + " " + esc(SITE.name_en);
+    if (SITE.imageStyle === "mono") document.body.classList.add("mono");
+  })();
+  function onScroll() {
+    var hero = main.querySelector(".hero, .p-hero");
+    var limit = hero ? hero.offsetHeight - 80 : 0;
+    topbar.classList.toggle("solid", window.scrollY > Math.max(limit, 10));
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  // ---------- router ----------
+  function route() {
+    var parts = location.hash.replace(/^#\/?/, "").split("/");
+    var section = parts[0];
+    document.querySelectorAll(".nav a").forEach(function (a) {
+      var n = a.getAttribute("data-nav");
+      a.setAttribute("aria-current", String(n === section || (section === "work" && n === "works")));
+    });
+    if (section === "work" && parts[1]) return renderProject(decodeURIComponent(parts[1]));
+    if (["works", "about", "contact", "cinema"].indexOf(section) >= 0) {
+      if (main.querySelector("#" + section)) { document.getElementById(section).scrollIntoView(); return; }
+      return renderHome(section);
+    }
+    renderHome(null);
+  }
+  window.addEventListener("hashchange", route);
+  route();
+})();
