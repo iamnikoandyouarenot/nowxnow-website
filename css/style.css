@@ -106,6 +106,13 @@ main{min-height:70vh;outline:none;animation:fadeIn .5s ease}
 
 .founder{margin:28px 0 0;color:var(--soft);font-size:15px;max-width:40em;padding-left:16px;border-left:1px solid var(--bronze)}
 
+/* founder's cinema experience: a highlighted credit, separate from the studio's own projects */
+.legacy{margin-top:clamp(56px,7vw,96px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,72px);align-items:end;padding:clamp(32px,4vw,56px);background:#151616;border:1px solid var(--line);border-left:3px solid var(--bronze)}
+.legacy-label{display:block;font-size:14px;letter-spacing:.2em;color:var(--bronze);margin-bottom:14px}
+.legacy h3{font-weight:300;font-size:clamp(34px,4.2vw,64px);line-height:1.15;letter-spacing:.08em;color:#fff}
+.legacy-role{display:block;margin-top:14px;font-size:15px;letter-spacing:.08em;color:var(--soft)}
+.legacy p{margin:0;font-size:17px;line-height:2;color:var(--ink);font-weight:300;max-width:34em}
+
 /* ---------- selected works ---------- */
 .sel{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(40px,5vw,72px) clamp(16px,2vw,32px)}
 .sel a{display:block}
@@ -198,7 +205,7 @@ body.mono a:hover .ph img,body.mono a:focus-visible .ph img{filter:none}
 .p-text{font-size:18px;line-height:2;max-width:34em;color:var(--ink);font-weight:300}
 .p-text p{margin:0 0 1em}
 .gallery{max-width:var(--max);margin:0 auto;padding:0 var(--gutter);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.4vw,20px)}
-.gallery button{appearance:none;border:0;padding:0;background:#232424;cursor:zoom-in;display:block;width:100%}
+.gallery button{appearance:none;border:0;padding:0;background:#232424;cursor:zoom-in;display:block;width:100%;position:relative;min-height:80px}
 .gallery img{width:100%;height:auto}
 .gallery .full{grid-column:1 / 3}
 .gallery .half img{aspect-ratio:4/3;object-fit:cover}
@@ -232,6 +239,7 @@ body.mono a:hover .ph img,body.mono a:focus-visible .ph img{filter:none}
 @media (max-width:960px){
   .cine-top,.studio-top,.contact-grid,.p-body{grid-template-columns:1fr}
   .points{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .legacy{grid-template-columns:1fr}
   .points div:nth-child(odd){border-left:0;padding-left:0}
   .points div,.points div + div{padding:24px 0 8px;border-left:0;border-bottom:1px solid var(--line)}
   .sel a:nth-child(n){grid-column:1 / 13;margin-top:0}

@@ -94,8 +94,18 @@
         var inner = "<b>" + esc(it.name) + "</b><span>" + esc(it.note || "") + "</span>";
         return it.link && BY_ID[it.link] ? '<a href="' + link(BY_ID[it.link]) + '">' + inner + "</a>" : "<div>" + inner + "</div>";
       }).join("") + "</div>" +
-      (c.founder ? '<p class="founder">' + esc(c.founder) + "</p>" : "") +
+      founderHTML(c.founder) +
       "</div></section>";
+  }
+
+  function founderHTML(f) {
+    if (!f) return "";
+    if (typeof f === "string") return '<p class="founder">' + esc(f) + "</p>";
+    return '<div class="legacy"><div class="legacy-head">' +
+      (f.label ? '<span class="legacy-label">' + esc(f.label) + "</span>" : "") +
+      "<h3>" + esc(f.name) + "</h3>" +
+      (f.role ? '<span class="legacy-role">' + esc(f.role) + "</span>" : "") +
+      "</div><p>" + esc(f.text) + "</p></div>";
   }
 
   function card(p) {

@@ -79,7 +79,7 @@ window.SITE = {
       "farmalite-taiwan/01.jpg",
       "hotel-ed/01.jpg",
       "syntrend/01.jpg",
-      "t-hub-studio/03.jpg",
+      "t-hub-studio/photo-01.jpg",
       "cmk-ximen/03.jpg"
     ]
   },
@@ -115,10 +115,15 @@ window.SITE = {
       },
       {
         "name": "宏匯內湖 T-HUB",
-        "note": "新媒體攝影棚，2020",
+        "note": "新媒體攝影棚（LED 背景牆、綠幕棚），2020",
         "link": "t-hub-studio"
       }
     ],
-    "founder": "負責人李可恒在創立現現設計之前，曾主導華納威秀影城的影廳設計，累積多年影城規畫經驗。"
+    "founder": {
+      "label": "負責人經歷",
+      "name": "華納威秀影城",
+      "role": "影廳設計　負責人李可恒主導",
+      "text": "在創立現現設計之前，負責人李可恒於前公司任職期間，主導了華納威秀影城的影廳設計。從影廳配置、座位與視線、聲學到施工圖整合，這段大型影城的實戰經驗，是我們今天規畫每一個娛樂空間的基礎。"
+    }
   }
 };
