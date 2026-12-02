@@ -248,6 +248,35 @@ body.mono a:hover .ph img,body.mono a:focus-visible .ph img{filter:none}
 .foot-info{text-align:right}
 .foot-info strong{color:#1d1e1e;font-weight:500}
 
+
+/* ---------- way-finding: breadcrumbs, up button, way-out buttons ---------- */
+.crumbs{flex:1;display:flex;align-items:center;gap:10px;min-width:0;font-size:14px;letter-spacing:.06em;color:var(--soft);margin-left:clamp(12px,3vw,40px);white-space:nowrap;overflow:hidden}
+.crumbs:empty{display:none}
+.crumbs a{color:var(--ink);border-bottom:1px solid transparent}
+.crumbs a:hover{border-bottom-color:var(--bronze)}
+.crumbs span{color:var(--mute)}
+.crumbs b{font-weight:400;color:var(--soft);overflow:hidden;text-overflow:ellipsis}
+.up{display:none;width:40px;height:40px;place-items:center;border:1px solid rgba(255,255,255,.35);border-radius:50%;font-size:18px;color:#fff;margin-right:12px;flex:none}
+.up:hover{border-color:var(--bronze);color:var(--bronze)}
+body.inner .topbar{background:rgba(22,23,23,.94);backdrop-filter:blur(10px)}
+body.inner .p-title .back{display:none}
+.wayout{padding:clamp(40px,6vw,80px) 0 0}
+.wayout .wrap{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.wayout .btn{padding:16px 30px;font-size:15px}
+.others{padding-bottom:0}
+.tiles.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tiles.two .ph{aspect-ratio:16/10}
+
+/* ---------- opening (logo on black, then the curtain lifts) ---------- */
+.intro{position:fixed;inset:0;z-index:100;background:#0f1010;display:grid;place-items:center;cursor:pointer;transition:opacity .8s ease,visibility .8s}
+.intro[hidden]{display:none}
+.intro.out{opacity:0;visibility:hidden}
+.intro-in{text-align:center;animation:introIn 1s cubic-bezier(.2,.7,.2,1) both}
+.intro-in img{width:min(34vw,180px);height:auto;margin:0 auto}
+.intro-in p{margin:26px 0 0;font-size:14px;letter-spacing:.3em;color:var(--soft)}
+@keyframes introIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+html.intro-on body{overflow:hidden}
+
 /* ---------- responsive ---------- */
 @media (max-width:960px){
   .cine-top,.studio-top,.contact-grid,.p-body{grid-template-columns:1fr}
@@ -268,11 +297,17 @@ body.mono a:hover .ph img,body.mono a:focus-visible .ph img{filter:none}
   .reel{text-align:left}.bars{justify-content:flex-start}
   .foot-in{grid-template-columns:1fr}.foot-info{text-align:left}
   .peek{display:none}
+  .crumbs{display:none}
+  body.inner .up{display:grid}
+  .tiles.two{grid-template-columns:1fr}
 }
 @media (max-width:560px){
   .brand-name{display:none}
   .hero h1{font-size:25px}
-  .nav{gap:12px}.nav a{font-size:13px;letter-spacing:.04em}
+  .nav{gap:10px}.nav a{font-size:13px;letter-spacing:.02em;white-space:nowrap}
+  .topbar{gap:10px}
+  .up{width:34px;height:34px;margin-right:4px;font-size:16px}
+  body.inner .brand .logo-img{height:32px}
   .track{grid-template-columns:1fr}
   .points{grid-template-columns:1fr}
   .grid,.services{grid-template-columns:1fr}

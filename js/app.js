@@ -113,11 +113,23 @@
         founderHTML(c.founder) +
       "</div></section>" +
       '<section class="sec"><div class="wrap"><div class="head"><h2>' + esc(CATS[k]) + '作品 <span class="en">' + list.length + "</span></h2></div>" +
-        '<div class="grid">' + list.map(card).join("") + "</div></div></section>";
+        '<div class="grid">' + list.map(card).join("") + "</div></div></section>" +
+      '<section class="sec others"><div class="wrap"><div class="head"><h2>其他領域</h2></div><div class="tiles two">' +
+        sectorKeys().filter(function (x) { return x !== k; }).map(function (x) {
+          var s = SECTORS[x];
+          return '<a class="tile" href="#/' + x + '"><div class="ph">' + img(ref(s.hero), CATS[x]) + '</div><div class="tile-cap"><h2>' + esc(CATS[x]) + '</h2><span class="en">' + esc(s.name_en || "") + '</span><span class="n">' + inCat(x).length + " 件作品</span></div></a>";
+        }).join("") + "</div></div></section>" +
+      wayOut([["#/", "回到首頁"]]);
     document.title = CATS[k] + "｜" + (SITE.name_zh || "") + " NOWxNOW";
     window.scrollTo(0, 0);
     main.focus({ preventScroll: true });
     onScroll();
+  }
+
+  function wayOut(links) {
+    return '<nav class="wayout" aria-label="返回"><div class="wrap">' + links.map(function (l, i) {
+      return '<a class="btn' + (i === 0 ? " fill" : "") + '" href="' + l[0] + '">' + esc(l[1]) + "</a>";
+    }).join("") + "</div></nav>";
   }
 
   function founderHTML(f) {
@@ -301,7 +313,8 @@
       (rest.length ? '<div class="gallery">' + rest.map(function (u, i) {
         return '<button type="button" class="' + (i % 3 === 0 ? "full" : "half") + '" data-i="' + i + '" aria-label="放大第 ' + (i + 1) + ' 張">' + img(u, p.title + " " + (i + 1)) + "</button>";
       }).join("") + "</div>" : "") +
-      '<a class="next" href="' + link(next) + '">' + img(cover(next), next.title) + "<div><small>下一個作品</small><b>" + esc(next.title) + "</b></div></a>";
+      '<a class="next" href="' + link(next) + '">' + img(cover(next), next.title) + "<div><small>下一個作品</small><b>" + esc(next.title) + "</b></div></a>" +
+      wayOut(SECTORS[p.category] ? [["#/" + p.category, "← 回到" + CATS[p.category]], ["#/", "回到首頁"]] : [["#/works", "← 回到全部作品"], ["#/", "回到首頁"]]);
     main.querySelectorAll(".gallery button").forEach(function (b) {
       b.addEventListener("click", function () { openLB(rest, +b.getAttribute("data-i"), b); });
     });
@@ -347,7 +360,7 @@
   function onScroll() {
     var hero = main.querySelector(".hero, .p-hero");
     var limit = hero ? hero.offsetHeight - 80 : 0;
-    topbar.classList.toggle("solid", window.scrollY > Math.max(limit, 10));
+    topbar.classList.toggle("solid", document.body.classList.contains("inner") || window.scrollY > Math.max(limit, 10));
   }
   window.addEventListener("scroll", onScroll, { passive: true });
 
@@ -361,6 +374,7 @@
     document.querySelectorAll(".nav a").forEach(function (a) {
       a.setAttribute("aria-current", String(a.getAttribute("data-nav") === current));
     });
+    setChrome(section, parts);
     if (section === "work" && parts[1]) return renderProject(decodeURIComponent(parts[1]));
     if (SECTORS[section]) return renderSector(section);
     if (["works", "about", "contact"].indexOf(section) >= 0) {
@@ -369,6 +383,49 @@
     }
     renderHome(null);
   }
+  // top bar: solid on inner pages, with a breadcrumb trail and an "up" button
+  function setChrome(section, parts) {
+    var crumbs = [], up = null;
+    if (section === "work" && parts[1]) {
+      var p = BY_ID[decodeURIComponent(parts[1])];
+      if (p) {
+        if (SECTORS[p.category]) { crumbs.push(["#/" + p.category, CATS[p.category]]); up = "#/" + p.category; }
+        else { crumbs.push(["#/works", "全部作品"]); up = "#/works"; }
+        crumbs.push([null, p.title]);
+      }
+    } else if (SECTORS[section]) { crumbs.push([null, CATS[section]]); up = "#/"; }
+    var inner = crumbs.length > 0;
+    document.body.classList.toggle("inner", inner);
+    var el = document.getElementById("crumbs");
+    el.innerHTML = inner ? '<a href="#/">首頁</a>' + crumbs.map(function (c) {
+      return '<span aria-hidden="true">›</span>' + (c[0] ? '<a href="' + c[0] + '">' + esc(c[1]) + "</a>" : '<b aria-current="page">' + esc(c[1]) + "</b>");
+    }).join("") : "";
+    var ub = document.getElementById("upBtn");
+    ub.hidden = !inner; if (up) ub.href = up;
+  }
+
+  // opening: logo on black, then the curtain lifts (first visit per session only)
+  (function () {
+    var el = document.getElementById("intro");
+    if (!el || !SITE.intro || reduced) return;
+    var seen = false;
+    try { seen = sessionStorage.getItem("nxIntro") === "1"; sessionStorage.setItem("nxIntro", "1"); } catch (e) {}
+    var h = location.hash.replace(/^#\/?/, "");
+    if (seen || (h && h !== "works" && h !== "about" && h !== "contact")) return;
+    el.hidden = false;
+    document.documentElement.classList.add("intro-on");
+    var done = false;
+    function end() {
+      if (done) return; done = true;
+      el.classList.add("out");
+      document.documentElement.classList.remove("intro-on");
+      setTimeout(function () { el.hidden = true; }, 900);
+    }
+    el.addEventListener("click", end);
+    document.addEventListener("keydown", end, { once: true });
+    setTimeout(end, 1900);
+  })();
+
   window.addEventListener("hashchange", route);
   route();
 })();
