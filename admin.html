@@ -317,8 +317,8 @@ $("btnFolder").addEventListener("click", async function(){
 
 function projectsJS(){
   var list = PROJECTS.map(function(p){
-    var o = {id:p.id,title:p.title,title_en:p.title_en||"",year:p.year||"",category:p.category,location:p.location||"",
-      featured:!!p.featured,visible:p.visible!==false,summary:p.summary||"",cover:p.cover||"",images:p.images||[]};
+    var o = Object.assign({}, p, {id:p.id,title:p.title,title_en:p.title_en||"",year:p.year||"",category:p.category,location:p.location||"",
+      featured:!!p.featured,visible:p.visible!==false,summary:p.summary||"",cover:p.cover||"",images:p.images||[]});
     return "  " + JSON.stringify(o);
   });
   return "// 作品資料：建議用 admin.html（作品管理）編輯，存檔時會自動改寫這個檔案。\n" +

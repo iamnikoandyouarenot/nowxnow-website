@@ -132,6 +132,28 @@
     }).join("") + "</div></nav>";
   }
 
+  function linksHTML(p, cls) {
+    return (p.links || []).map(function (l) {
+      return '<a class="' + (cls || "btn") + '" href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + " ↗</a>";
+    }).join("");
+  }
+  function textCard(p) {
+    return '<div class="tcard"><a class="tcard-main" href="' + link(p) + '">' +
+      '<span class="tcard-cat">' + esc(CATS[p.category] || "") + (p.recent ? "　近期完成" : "") + "</span>" +
+      "<h3>" + esc(p.title) + "</h3>" + (p.title_en ? '<span class="en">' + esc(p.title_en) + "</span>" : "") +
+      '<span class="tcard-meta">' + esc([p.location, p.year].filter(Boolean).join("　")) + (p.scope ? "<br>" + esc(p.scope) : "") + "</span></a>" +
+      ((p.links || []).length ? '<div class="tcard-links">' + linksHTML(p, "tlink") + "</div>" : "") + "</div>";
+  }
+  // home: recently completed projects (text only until photos are ready)
+  function recentHTML() {
+    var list = ALL.filter(function (p) { return p.recent; });
+    if (!list.length) return "";
+    var yrs = list.map(function (p) { return p.year; }).filter(Boolean).sort();
+    return '<section class="sec recent" id="recent"><div class="wrap">' +
+      '<div class="head"><h2>近期完成 <span class="en">Recent ' + esc(yrs[yrs.length - 1] || "") + '</span></h2><p>最新完成的案子，完整的作品介紹整理中。</p></div>' +
+      '<div class="tcards">' + list.map(textCard).join("") + "</div></div></section>";
+  }
+
   function founderHTML(f) {
     if (!f) return "";
     if (typeof f === "string") return '<p class="founder">' + esc(f) + "</p>";
@@ -143,13 +165,14 @@
   }
 
   function card(p) {
+    if (!cover(p)) return textCard(p);
     return '<a href="' + link(p) + '"><div class="ph">' + img(cover(p), p.title) + "</div>" +
       '<div class="cap"><h3>' + esc(p.title) + '</h3><span class="yr">' + esc(p.year) + "</span>" +
       (p.title_en ? '<span class="en">' + esc(p.title_en) + "</span>" : "") + "</div></a>";
   }
 
   function selectedHTML() {
-    var sel = ALL.filter(function (p) { return p.featured && p.category !== "entertainment"; }).slice(0, 4);
+    var sel = ALL.filter(function (p) { return p.featured && cover(p) && p.category !== "entertainment"; }).slice(0, 4);
     if (!sel.length) return "";
     return '<section class="sec" id="selected"><div class="wrap">' +
       '<div class="head"><h2>精選作品 <span class="en">Selected Works</span></h2><p>住宅、飯店、辦公與廠房：從建築外殼到室內細節，由同一個團隊整合完成。</p></div>' +
@@ -213,7 +236,7 @@
   }
 
   function renderHome(scrollTo) {
-    main.innerHTML = heroHTML() + sectorsStripHTML() + selectedHTML() + worksHTML() + studioHTML() + contactHTML();
+    main.innerHTML = heroHTML() + sectorsStripHTML() + recentHTML() + selectedHTML() + worksHTML() + studioHTML() + contactHTML();
     bindWorks();
     startHero();
     document.title = (SITE.name_zh || "") + " NOWxNOW｜" + (SITE.tagline || "");
@@ -300,16 +323,20 @@
     var idx = ALL.findIndex(function (p) { return p.id === id; });
     if (idx < 0) { location.hash = "#/works"; return; }
     var p = ALL[idx], g = gallery(p), cv = cover(p), next = ALL[(idx + 1) % ALL.length];
+    for (var k = 1; k < ALL.length && !cover(next); k++) next = ALL[(idx + 1 + k) % ALL.length];
     var heroImg = g[0] || cv;
-    var metaRows = [["年份", p.year], ["類別", CATS[p.category] || p.category], ["地點", p.location], ["圖片", g.length ? g.length + " 張" : ""]]
+    var metaRows = [["年份", p.year], ["類別", CATS[p.category] || p.category], ["地點", p.location], ["範圍", p.scope], ["圖片", g.length ? g.length + " 張" : ""]]
       .filter(function (r) { return r[1]; });
     var rest = g.slice(heroImg === g[0] ? 1 : 0);
     main.innerHTML =
-      '<section class="p-hero">' + img(heroImg, p.title, true) +
+      (heroImg ? '<section class="p-hero">' + img(heroImg, p.title, true) : '<section class="p-hero p-plain">') +
         '<div class="p-title"><a class="back" href="' + (SECTORS[p.category] ? "#/" + p.category : "#/works") + '">← ' + esc(SECTORS[p.category] ? CATS[p.category] : "全部作品") + "</a><h1>" + esc(p.title) + "</h1>" +
         (p.title_en ? '<p class="en">' + esc(p.title_en) + "</p>" : "") + "</div></section>" +
       '<section class="p-body"><dl class="meta">' + metaRows.map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + esc(r[1]) + "</dd>"; }).join("") + "</dl>" +
-        '<div class="p-text">' + (p.summary ? paras(p.summary) : "") + "</div></section>" +
+        '<div class="p-text">' + (p.summary ? paras(p.summary) : "") +
+        ((p.links || []).length ? '<div class="p-links">' + linksHTML(p, "btn") + "</div>" : "") +
+        (!g.length ? '<p class="p-note">照片整理中，歡迎先到業主的' + ((p.links || [])[0] && /instagram/.test(p.links[0].url) ? " Instagram " : "官網") + "看看實際的空間。</p>" : "") +
+        "</div></section>" +
       (rest.length ? '<div class="gallery">' + rest.map(function (u, i) {
         return '<button type="button" class="' + (i % 3 === 0 ? "full" : "half") + '" data-i="' + i + '" aria-label="放大第 ' + (i + 1) + ' 張">' + img(u, p.title + " " + (i + 1)) + "</button>";
       }).join("") + "</div>" : "") +

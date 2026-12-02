@@ -126,6 +126,28 @@ main{min-height:70vh;outline:none;animation:fadeIn .5s ease}
 .tile:hover .tile-cap h2{color:var(--bronze)}
 .s-hero{height:72vh;height:72svh}
 
+/* ---------- text-only project cards (recent work, photos pending) ---------- */
+.recent{padding-bottom:0}
+.tcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.6vw,24px)}
+.grid .tcard{align-self:stretch}
+.tcard{display:flex;flex-direction:column;border:1px solid var(--line);border-top:2px solid var(--bronze);background:#1b1c1c;min-height:260px;transition:border-color .2s,background .2s}
+.tcard:hover{background:#202121;border-color:#3a3b3b;border-top-color:var(--bronze)}
+.tcard-main{flex:1;display:flex;flex-direction:column;padding:clamp(22px,2.4vw,32px)}
+.tcard-cat{font-size:13px;letter-spacing:.14em;color:var(--bronze);margin-bottom:auto;padding-bottom:28px}
+.tcard h3{font-weight:400;font-size:clamp(21px,1.9vw,27px);letter-spacing:.05em;line-height:1.4}
+.tcard .en{font-size:13px;margin-top:4px}
+.tcard-meta{margin-top:18px;font-size:14px;color:var(--soft);line-height:1.8}
+.tcard-links{border-top:1px solid var(--line);padding:14px clamp(22px,2.4vw,32px)}
+.tlink{font-size:14px;letter-spacing:.06em;color:var(--ink)}
+.tlink:hover{color:var(--bronze)}
+.p-hero.p-plain{height:auto;min-height:0;background:var(--bg2);padding-top:clamp(130px,16vh,190px);padding-bottom:clamp(44px,6vw,80px)}
+.p-hero.p-plain::after{display:none}
+.p-hero.p-plain .p-title{position:static;max-width:var(--max);margin:0 auto;padding:0 var(--gutter)}
+.p-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.p-links .btn{border-color:var(--bronze);color:var(--ink)}
+.p-links .btn:hover{background:var(--bronze);color:#111}
+.p-note{margin:20px 0 0;font-size:14px;color:var(--mute)}
+
 /* ---------- selected works ---------- */
 .sel{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(40px,5vw,72px) clamp(16px,2vw,32px)}
 .sel a{display:block}
@@ -283,6 +305,8 @@ html.intro-on body{overflow:hidden}
   .points{grid-template-columns:repeat(2,minmax(0,1fr))}
   .legacy{grid-template-columns:1fr}
   .tiles{grid-template-columns:1fr}
+  .tcards{grid-template-columns:1fr}
+  .tcard{min-height:0}
   .tile .ph{aspect-ratio:16/10}
   .points div:nth-child(odd){border-left:0;padding-left:0}
   .points div,.points div + div{padding:24px 0 8px;border-left:0;border-bottom:1px solid var(--line)}
