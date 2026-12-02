@@ -59,30 +59,33 @@
   // ---------- home sections ----------
   function heroHTML() {
     var h = SITE.hero || {};
-    var slides = (h.slides || []).map(ref).filter(Boolean);
-    if (!slides.length) slides = ALL.filter(function (p) { return p.featured; }).map(cover).filter(Boolean);
-    var cinemaProject = BY_ID["cmk-ximen"];
+    var slides = (h.slides || []).map(function (r) {
+      return { url: ref(r), p: BY_ID[String(r).split("/")[0]] };
+    }).filter(function (s) { return s.url; });
+    if (!slides.length) slides = ALL.filter(function (p) { return p.featured; }).map(function (p) { return { url: cover(p), p: p }; }).filter(function (s) { return s.url; });
+    var first = slides[0] && slides[0].p;
     return '<section class="hero" aria-label="開場">' +
-      slides.map(function (u, i) {
-        return '<div class="slide' + (i === 0 ? " on" : "") + '">' + img(u, "影城空間", i === 0) + "</div>";
+      slides.map(function (s, i) {
+        var cap = s.p ? s.p.title + "　" + s.p.year : "";
+        return '<div class="slide' + (i === 0 ? " on" : "") + '" data-cap="' + esc(cap) + '" data-href="' + (s.p ? link(s.p) : "") + '">' + img(s.url, s.p ? s.p.title : "", i === 0) + "</div>";
       }).join("") +
       '<div class="hero-copy"><div>' +
         "<h1>" + lines(h.title || SITE.tagline) + "</h1>" +
         (h.sub ? '<p class="sub">' + esc(h.sub) + "</p>" : "") +
-        '<div class="ctas"><a class="btn fill" href="#/cinema">影城設計經驗</a><a class="btn" href="#/works">全部作品</a></div>' +
+        '<div class="ctas"><a class="btn fill" href="#/works">看作品</a><a class="btn" href="#/entertainment">娛樂空間</a></div>' +
       "</div>" +
-      '<div class="reel">' + (cinemaProject ? '<a href="' + link(cinemaProject) + '">' + esc(cinemaProject.title) + "　" + esc(cinemaProject.year) + "</a>" : "") +
+      '<div class="reel">' + (first ? '<a id="reelLink" href="' + link(first) + '">' + esc(first.title) + "　" + esc(first.year) + "</a>" : "") +
         '<div class="bars" aria-hidden="true">' + slides.map(function (_, i) { return '<span class="' + (i === 0 ? "on" : "") + '"><i></i></span>'; }).join("") + "</div>" +
       "</div></div></section>";
   }
 
-  function cinemaHTML() {
-    var c = SITE.cinema;
+  function entertainmentHTML() {
+    var c = SITE.entertainment || SITE.cinema;
     if (!c) return "";
     var pic = ref(c.image);
-    return '<section class="sec cinema" id="cinema"><div class="wrap">' +
+    return '<section class="sec cinema" id="entertainment"><div class="wrap">' +
       '<div class="cine-top"><div><h2>' + lines(c.title) + '</h2><p class="lede">' + esc(c.text) + "</p></div>" +
-        (pic ? '<figure class="cine-pic" style="margin:0">' + img(pic, c.caption || "影城") + (c.caption ? "<figcaption>" + esc(c.caption) + "</figcaption>" : "") + "</figure>" : "") +
+        (pic ? '<figure class="cine-pic" style="margin:0">' + img(pic, c.caption || "娛樂空間") + (c.caption ? "<figcaption>" + esc(c.caption) + "</figcaption>" : "") + "</figure>" : "") +
       "</div>" +
       '<div class="points">' + (c.points || []).map(function (pt) {
         return "<div><h3>" + esc(pt.title) + "</h3><p>" + esc(pt.text) + "</p></div>";
@@ -102,10 +105,11 @@
   }
 
   function selectedHTML() {
-    var sel = ALL.filter(function (p) { return p.featured && p.id !== "cmk-ximen"; }).slice(0, 4);
+    var ent = ((SITE.entertainment || {}).items || []).map(function (it) { return it.link; });
+    var sel = ALL.filter(function (p) { return p.featured && ent.indexOf(p.id) < 0; }).slice(0, 4);
     if (!sel.length) return "";
     return '<section class="sec" id="selected"><div class="wrap">' +
-      '<div class="head"><h2>精選作品 <span class="en">Selected Works</span></h2><p>飯店、建築帷幕、廠房與新媒體攝影棚：影城之外，我們也處理各種需要整合建築與室內的複雜空間。</p></div>' +
+      '<div class="head"><h2>精選作品 <span class="en">Selected Works</span></h2><p>住宅、飯店、辦公與廠房：從建築外殼到室內細節，由同一個團隊整合完成。</p></div>' +
       '<div class="sel">' + sel.map(card).join("") + "</div></div></section>";
   }
 
@@ -166,10 +170,10 @@
   }
 
   function renderHome(scrollTo) {
-    main.innerHTML = heroHTML() + cinemaHTML() + selectedHTML() + worksHTML() + studioHTML() + contactHTML();
+    main.innerHTML = heroHTML() + selectedHTML() + entertainmentHTML() + worksHTML() + studioHTML() + contactHTML();
     bindWorks();
     startHero();
-    document.title = (SITE.name_zh || "") + " NOWxNOW｜影城規畫、建築與室內裝修設計";
+    document.title = (SITE.name_zh || "") + " NOWxNOW｜" + (SITE.tagline || "");
     if (scrollTo) {
       var el = document.getElementById(scrollTo);
       if (el) requestAnimationFrame(function () { el.scrollIntoView(); });
@@ -238,6 +242,8 @@
       if (i === 0) bars.forEach(function (b) { b.classList.remove("done"); });
       slides[i].classList.add("on");
       void bars[i].offsetWidth; bars[i].classList.add("on");
+      var rl = document.getElementById("reelLink");
+      if (rl && slides[i].getAttribute("data-href")) { rl.textContent = slides[i].getAttribute("data-cap"); rl.href = slides[i].getAttribute("data-href"); }
       heroTimer = setTimeout(next, dur);
     }
     heroTimer = setTimeout(next, dur);
@@ -315,13 +321,13 @@
   // ---------- router ----------
   function route() {
     var parts = location.hash.replace(/^#\/?/, "").split("/");
-    var section = parts[0];
+    var section = parts[0] === "cinema" ? "entertainment" : parts[0];
     document.querySelectorAll(".nav a").forEach(function (a) {
       var n = a.getAttribute("data-nav");
       a.setAttribute("aria-current", String(n === section || (section === "work" && n === "works")));
     });
     if (section === "work" && parts[1]) return renderProject(decodeURIComponent(parts[1]));
-    if (["works", "about", "contact", "cinema"].indexOf(section) >= 0) {
+    if (["works", "about", "contact", "entertainment"].indexOf(section) >= 0) {
       if (main.querySelector("#" + section)) { document.getElementById(section).scrollIntoView(); return; }
       return renderHome(section);
     }
