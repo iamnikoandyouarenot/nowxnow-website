@@ -79,23 +79,45 @@
       "</div></div></section>";
   }
 
-  function entertainmentHTML() {
-    var c = SITE.entertainment || SITE.cinema;
-    if (!c) return "";
+  var SECTORS = SITE.sectors || {};
+  function sectorKeys() { return CAT_KEYS.filter(function (k) { return SECTORS[k]; }); }
+  function inCat(k) { return ALL.filter(function (p) { return p.category === k; }); }
+
+  // home: three large tiles, one per sector
+  function sectorsStripHTML() {
+    var keys = sectorKeys();
+    if (!keys.length) return "";
+    return '<section class="sec sectors-home" id="sectors"><div class="wrap"><div class="tiles">' + keys.map(function (k) {
+      var s = SECTORS[k];
+      return '<a class="tile" href="#/' + k + '"><div class="ph">' + img(ref(s.hero), CATS[k]) + "</div>" +
+        '<div class="tile-cap"><h2>' + esc(CATS[k]) + '</h2><span class="en">' + esc(s.name_en || "") + "</span>" +
+        '<span class="n">' + inCat(k).length + " 件作品</span></div></a>";
+    }).join("") + "</div></div></section>";
+  }
+
+  // sector page: full-bleed image, intro, (points / projects / founder), then the works
+  function renderSector(k) {
+    clearTimeout(heroTimer);
+    var c = SECTORS[k], list = inCat(k);
     var pic = ref(c.image);
-    return '<section class="sec cinema" id="entertainment"><div class="wrap">' +
-      '<div class="cine-top"><div><h2>' + lines(c.title) + '</h2><p class="lede">' + esc(c.text) + "</p></div>" +
-        (pic ? '<figure class="cine-pic" style="margin:0">' + img(pic, c.caption || "娛樂空間") + (c.caption ? "<figcaption>" + esc(c.caption) + "</figcaption>" : "") + "</figure>" : "") +
-      "</div>" +
-      '<div class="points">' + (c.points || []).map(function (pt) {
-        return "<div><h3>" + esc(pt.title) + "</h3><p>" + esc(pt.text) + "</p></div>";
-      }).join("") + "</div>" +
-      '<div class="track">' + (c.items || []).map(function (it) {
-        var inner = "<b>" + esc(it.name) + "</b><span>" + esc(it.note || "") + "</span>";
-        return it.link && BY_ID[it.link] ? '<a href="' + link(BY_ID[it.link]) + '">' + inner + "</a>" : "<div>" + inner + "</div>";
-      }).join("") + "</div>" +
-      founderHTML(c.founder) +
-      "</div></section>";
+    main.innerHTML =
+      '<section class="p-hero s-hero">' + img(ref(c.hero), CATS[k], true) +
+        '<div class="p-title"><h1>' + esc(CATS[k]) + "</h1>" + (c.name_en ? '<p class="en">' + esc(c.name_en) + "</p>" : "") + "</div></section>" +
+      '<section class="sec' + (k === "entertainment" ? " cinema" : "") + '"><div class="wrap">' +
+        '<div class="cine-top"><div><h2>' + lines(c.title) + '</h2><p class="lede">' + esc(c.text) + "</p></div>" +
+          (pic ? '<figure class="cine-pic" style="margin:0">' + img(pic, c.caption || CATS[k]) + (c.caption ? "<figcaption>" + esc(c.caption) + "</figcaption>" : "") + "</figure>" : "") +
+        "</div>" +
+        ((c.points || []).length ? '<div class="points">' + c.points.map(function (pt) {
+          return "<div><h3>" + esc(pt.title) + "</h3><p>" + esc(pt.text) + "</p></div>";
+        }).join("") + "</div>" : "") +
+        founderHTML(c.founder) +
+      "</div></section>" +
+      '<section class="sec"><div class="wrap"><div class="head"><h2>' + esc(CATS[k]) + '作品 <span class="en">' + list.length + "</span></h2></div>" +
+        '<div class="grid">' + list.map(card).join("") + "</div></div></section>";
+    document.title = CATS[k] + "｜" + (SITE.name_zh || "") + " NOWxNOW";
+    window.scrollTo(0, 0);
+    main.focus({ preventScroll: true });
+    onScroll();
   }
 
   function founderHTML(f) {
@@ -115,8 +137,7 @@
   }
 
   function selectedHTML() {
-    var ent = ((SITE.entertainment || {}).items || []).map(function (it) { return it.link; });
-    var sel = ALL.filter(function (p) { return p.featured && ent.indexOf(p.id) < 0; }).slice(0, 4);
+    var sel = ALL.filter(function (p) { return p.featured && p.category !== "entertainment"; }).slice(0, 4);
     if (!sel.length) return "";
     return '<section class="sec" id="selected"><div class="wrap">' +
       '<div class="head"><h2>精選作品 <span class="en">Selected Works</span></h2><p>住宅、飯店、辦公與廠房：從建築外殼到室內細節，由同一個團隊整合完成。</p></div>' +
@@ -180,7 +201,7 @@
   }
 
   function renderHome(scrollTo) {
-    main.innerHTML = heroHTML() + selectedHTML() + entertainmentHTML() + worksHTML() + studioHTML() + contactHTML();
+    main.innerHTML = heroHTML() + sectorsStripHTML() + selectedHTML() + worksHTML() + studioHTML() + contactHTML();
     bindWorks();
     startHero();
     document.title = (SITE.name_zh || "") + " NOWxNOW｜" + (SITE.tagline || "");
@@ -271,7 +292,7 @@
     var rest = g.slice(heroImg === g[0] ? 1 : 0);
     main.innerHTML =
       '<section class="p-hero">' + img(heroImg, p.title, true) +
-        '<div class="p-title"><a class="back" href="#/works">← 全部作品</a><h1>' + esc(p.title) + "</h1>" +
+        '<div class="p-title"><a class="back" href="' + (SECTORS[p.category] ? "#/" + p.category : "#/works") + '">← ' + esc(SECTORS[p.category] ? CATS[p.category] : "全部作品") + "</a><h1>" + esc(p.title) + "</h1>" +
         (p.title_en ? '<p class="en">' + esc(p.title_en) + "</p>" : "") + "</div></section>" +
       '<section class="p-body"><dl class="meta">' + metaRows.map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + esc(r[1]) + "</dd>"; }).join("") + "</dl>" +
         '<div class="p-text">' + (p.summary ? paras(p.summary) : "") + "</div></section>" +
@@ -332,12 +353,14 @@
   function route() {
     var parts = location.hash.replace(/^#\/?/, "").split("/");
     var section = parts[0] === "cinema" ? "entertainment" : parts[0];
+    var current = section;
+    if (section === "work" && parts[1] && BY_ID[decodeURIComponent(parts[1])]) current = BY_ID[decodeURIComponent(parts[1])].category;
     document.querySelectorAll(".nav a").forEach(function (a) {
-      var n = a.getAttribute("data-nav");
-      a.setAttribute("aria-current", String(n === section || (section === "work" && n === "works")));
+      a.setAttribute("aria-current", String(a.getAttribute("data-nav") === current));
     });
     if (section === "work" && parts[1]) return renderProject(decodeURIComponent(parts[1]));
-    if (["works", "about", "contact", "entertainment"].indexOf(section) >= 0) {
+    if (SECTORS[section]) return renderSector(section);
+    if (["works", "about", "contact"].indexOf(section) >= 0) {
       if (main.querySelector("#" + section)) { document.getElementById(section).scrollIntoView(); return; }
       return renderHome(section);
     }
