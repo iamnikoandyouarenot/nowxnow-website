@@ -1,7 +1,7 @@
 // 公司資訊：直接改這裡的文字即可（也可以用 admin.html 的「公司資訊」分頁編輯）
 // imageStyle："mono" = 作品封面黑白（滑過變彩色），"color" = 全彩
 // hero.slides：首頁開場輪播的照片，格式「作品ID/檔名」
-// logo：放 Logo 向量檔路徑，例如 "images/logo.svg"；留空就用文字版
+// logo：深色背景用的 Logo（網站上方）；logoOnLight：淺色背景用的 Logo（頁尾）；留空就用文字版
 window.SITE = {
   "name_zh": "現現設計",
   "name_en": "NOWxNOW Interior Design",
@@ -102,7 +102,7 @@ window.SITE = {
     "卡爾維特美國學校",
     "布里王子麵包廚房"
   ],
-  "logo": "",
+  "logo": "images/logo-light.svg",
   "hero": {
     "title": "讓觀眾坐下之後，\n只需要專心看電影。",
     "sub": "現現設計　影城規畫、建築與室內裝修設計　自 2004 年",
@@ -113,5 +113,6 @@ window.SITE = {
       "cmk-ximen/16.jpg",
       "cmk-ximen/26.jpg"
     ]
-  }
+  },
+  "logoOnLight": "images/logo.svg"
 };

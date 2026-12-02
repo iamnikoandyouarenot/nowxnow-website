@@ -39,7 +39,8 @@ main{min-height:70vh;outline:none;animation:fadeIn .5s ease}
 .mark b{display:block}
 .mark i{display:block;font-style:normal;color:var(--bronze);white-space:nowrap}
 .mark i::after{content:"INTERIORS";font-weight:400;font-stretch:100%;color:var(--soft);font-size:.42em;letter-spacing:.02em;vertical-align:.12em;margin-left:.08em}
-.logo-img{height:44px;width:auto}
+.logo-img{height:40px;width:auto;display:block}
+.logo-foot{height:64px;width:auto;display:block}
 
 /* ---------- top bar ---------- */
 .topbar{position:fixed;inset:0 0 auto 0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px var(--gutter);transition:background .4s,padding .4s}

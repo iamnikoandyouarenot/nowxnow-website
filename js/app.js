@@ -293,8 +293,10 @@
   // ---------- chrome: logo, footer, scroll ----------
   (function () {
     if (SITE.logo) {
-      var l = '<img class="logo-img" src="' + esc(SITE.logo) + '" alt="NOWxNOW Interiors">';
-      document.querySelector("#brand .mark").outerHTML = l;
+      document.querySelector("#brand .mark").outerHTML = '<img class="logo-img" src="' + esc(SITE.logo) + '" alt="NOWxNOW Interiors">';
+    }
+    if (SITE.logoOnLight) {
+      document.getElementById("footMark").outerHTML = '<img class="logo-foot" src="' + esc(SITE.logoOnLight) + '" alt="NOWxNOW Interiors">';
     }
     var c = SITE.contact || {};
     document.getElementById("footInfo").innerHTML = "<strong>" + esc(SITE.company) + "</strong>" + (SITE.team ? "　" + esc(SITE.team) : "") + "<br>" +
