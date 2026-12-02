@@ -213,9 +213,34 @@
       '<div class="studio-top"><p class="big">' + esc(SITE.intro) + '</p><div class="body">' +
         (SITE.about || []).map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("") + "</div></div>" +
       '<div class="facts">' + facts.map(function (f) { return "<div><strong>" + esc(f[0]) + "</strong><span>" + esc(f[1]) + "</span></div>"; }).join("") + "</div>" +
+      founderBioHTML() + teamHTML() +
       '<div class="services">' + (SITE.services || []).map(function (s) { return "<div><h3>" + esc(s.title) + "</h3><p>" + esc(s.text) + "</p></div>"; }).join("") + "</div>" +
       ((SITE.clients || []).length ? '<div class="credits"><h3>合作業主</h3><ul>' + SITE.clients.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ul></div>" : "") +
       "</div></section>";
+  }
+
+  function founderBioHTML() {
+    var f = SITE.founder;
+    if (!f) return "";
+    return '<div class="bio"><div class="bio-id">' +
+        '<span class="bio-label">' + esc(f.label || "") + "</span>" +
+        "<h3>" + esc(f.name) + (f.name_en ? ' <span class="en">' + esc(f.name_en) + "</span>" : "") + "</h3>" +
+        (f.title ? '<p class="bio-title">' + esc(f.title) + "</p>" : "") +
+        '<ul class="bio-lines">' + (f.lines || []).map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + "</ul>" +
+      "</div>" +
+      '<div class="bio-cols">' +
+        ((f.career || []).length ? '<div><h4>經歷</h4><ul class="bio-career">' + f.career.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul></div>" : "") +
+        ((f.highlights || []).length ? '<div><h4>代表經歷</h4><table class="bio-table"><tbody>' + f.highlights.map(function (h) {
+          return "<tr><th>" + esc(h[0]) + "</th><td>" + esc(h[1]) + "</td><td>" + esc(h[2] || "") + "</td></tr>";
+        }).join("") + "</tbody></table>" + (f.note ? '<p class="bio-note">' + esc(f.note) + "</p>" : "") + "</div>" : "") +
+      "</div></div>";
+  }
+
+  function teamHTML() {
+    var t = SITE.team;
+    if (!t) return "";
+    return '<div class="team"><div><h3>' + esc(t.title || "團隊") + '</h3><p>' + esc(t.text) + "</p></div>" +
+      '<ul class="team-skills">' + (t.skills || []).map(function (k) { return "<li>" + esc(k) + "</li>"; }).join("") + "</ul></div>";
   }
 
   function contactHTML() {

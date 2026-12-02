@@ -204,6 +204,30 @@ body.mono a:hover .ph img,body.mono a:focus-visible .ph img{filter:none}
 .services div{border-top:1px solid var(--line);padding:22px 20px 0 0}
 .services h3{font-weight:500;font-size:17px;letter-spacing:.08em;margin-bottom:8px}
 .services p{margin:0;color:var(--soft);font-size:14px;line-height:1.85}
+/* founder bio + team (no individual staff photos) */
+.bio{margin-top:clamp(64px,8vw,120px);display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(32px,5vw,96px);padding-top:clamp(32px,4vw,48px);border-top:1px solid var(--bronze)}
+.bio-label{display:block;font-size:14px;letter-spacing:.2em;color:var(--bronze);margin-bottom:16px}
+.bio h3{font-weight:300;font-size:clamp(36px,4vw,58px);letter-spacing:.1em;line-height:1.15}
+.bio h3 .en{display:block;font-size:clamp(16px,1.4vw,19px);letter-spacing:.06em;margin-top:10px}
+.bio-title{margin:18px 0 0;font-size:15px;letter-spacing:.08em;color:var(--ink)}
+.bio-lines{list-style:none;margin:22px 0 0;padding:0}
+.bio-lines li{padding:8px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.75;color:var(--soft)}
+.bio-cols{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(24px,3vw,48px)}
+.bio h4{margin:0 0 14px;font-size:14px;font-weight:500;letter-spacing:.16em;color:var(--mute)}
+.bio-career{list-style:none;margin:0;padding:0}
+.bio-career li{padding:11px 0;border-top:1px solid var(--line);font-size:15px;letter-spacing:.04em}
+.bio-table{width:100%;border-collapse:collapse}
+.bio-table th,.bio-table td{text-align:left;padding:11px 12px 11px 0;border-top:1px solid var(--line);font-size:15px;font-weight:400;vertical-align:top}
+.bio-table th{color:var(--ink);white-space:nowrap;letter-spacing:.04em}
+.bio-table td{color:var(--soft)}
+.bio-table td:last-child{color:var(--mute);font-size:13px;white-space:nowrap;text-align:right;padding-right:0}
+.bio-note{margin:14px 0 0;font-size:13px;color:var(--mute)}
+.team{margin-top:clamp(56px,7vw,96px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,96px);align-items:start}
+.team h3{font-weight:300;font-size:clamp(26px,2.6vw,36px);letter-spacing:.1em;margin-bottom:18px}
+.team p{margin:0;color:var(--soft);line-height:1.95;max-width:34em}
+.team-skills{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(20px,3vw,40px)}
+.team-skills li{padding:16px 0;border-top:1px solid var(--line);font-size:clamp(17px,1.6vw,21px);font-weight:300;letter-spacing:.08em}
+
 /* clients as closing credits */
 .credits{margin-top:clamp(80px,10vw,150px);text-align:center}
 .credits h3{font-weight:400;font-size:14px;letter-spacing:.3em;color:var(--mute);margin-bottom:36px}
@@ -304,6 +328,7 @@ html.intro-on body{overflow:hidden}
   .cine-top,.studio-top,.contact-grid,.p-body{grid-template-columns:1fr}
   .points{grid-template-columns:repeat(2,minmax(0,1fr))}
   .legacy{grid-template-columns:1fr}
+  .bio,.bio-cols,.team{grid-template-columns:1fr}
   .tiles{grid-template-columns:1fr}
   .tcards{grid-template-columns:1fr}
   .tcard{min-height:0}
@@ -336,6 +361,8 @@ html.intro-on body{overflow:hidden}
   .points{grid-template-columns:1fr}
   .grid,.services{grid-template-columns:1fr}
   .credits ul{columns:1}
+  .team-skills{grid-template-columns:1fr}
+  .bio-table td:last-child{display:none}
   .gallery{grid-template-columns:1fr}.gallery .full{grid-column:auto}
 }
 @media (prefers-reduced-motion:reduce){
