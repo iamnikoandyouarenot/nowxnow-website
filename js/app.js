@@ -296,7 +296,7 @@
     main.innerHTML = heroHTML() + sectorsStripHTML() + recentHTML() + selectedHTML() + worksHTML() + studioHTML() + contactHTML();
     bindWorks();
     startHero();
-    document.title = (SITE.name_zh || "") + " NOWxNOW｜" + (SITE.tagline || "");
+    document.title = (SITE.name_zh || "") + " NOWxNOW｜" + (SITE.seo_title || SITE.tagline || "");
     if (scrollTo) {
       var el = document.getElementById(scrollTo);
       if (el) requestAnimationFrame(function () { el.scrollIntoView(); });

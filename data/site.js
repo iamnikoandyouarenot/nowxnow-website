@@ -8,6 +8,7 @@ window.SITE = {
   "name_zh": "現現設計",
   "name_en": "NOWxNOW Design Studio",
   "company": "現現設計室內裝修有限公司",
+  "seo_title": "建築設計・室內設計・影城娛樂空間・醫療診所設計｜新北新莊",
   "tagline": "建築、室內裝修與娛樂空間設計",
   "intro": true,
   "about": [
