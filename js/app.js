@@ -5,7 +5,10 @@
   var GALLERY = window.GALLERY || {};
   var CATS = SITE.categories || {};
   var CAT_KEYS = Object.keys(CATS);
-  var ALL = (window.PROJECTS || []).filter(function (p) { return p.visible !== false; });
+  var ALL = (window.PROJECTS || []).filter(function (p) { return p.visible !== false; })
+    .map(function (p, i) { return [p, i]; })
+    .sort(function (a, b) { var ya = parseInt(a[0].year, 10) || 0, yb = parseInt(b[0].year, 10) || 0; return yb - ya || a[1] - b[1]; })
+    .map(function (x) { return x[0]; });
   var BY_ID = {};
   ALL.forEach(function (p) { BY_ID[p.id] = p; });
   var main = document.getElementById("main");

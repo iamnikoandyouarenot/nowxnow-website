@@ -88,6 +88,7 @@ window.SITE = {
     "title": "從建築到空間，\n從空間到體驗。",
     "sub": "現現設計　建築規劃、室內裝修與娛樂空間設計　自 2004 年",
     "slides": [
+      "new-2026/01.jpg",
       "farmalite-taiwan/01.jpg",
       "cmk-ximen/05.jpg",
       "hotel-ed/01.jpg",
@@ -100,7 +101,7 @@ window.SITE = {
   "sectors": {
     "architecture": {
       "name_en": "Architecture",
-      "hero": "farmalite-taiwan/01.jpg",
+      "hero": "new-2026/02.jpg",
       "title": "從基地評估、規劃設計到營造管理，\n每一個階段都在專業掌握之中。",
       "text": "廠房、廠辦、集合住宅與獨棟別墅。我們從基地選址與法規條件的評估開始，經過量體、立面與帷幕構造的規劃設計，一路延伸到營造階段的成本與施工評估。以 BIM 整合建築、結構與機電，讓每一個決定都有依據，讓建築從圖面到落成都維持在專業的掌握之中。",
       "image": "daxing-tianmu-villa/02.jpg",
