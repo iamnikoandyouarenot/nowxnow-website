@@ -111,7 +111,7 @@
         '<div class="p-title"><h1>' + esc(CATS[k]) + "</h1>" + (c.name_en ? '<p class="en">' + esc(c.name_en) + "</p>" : "") + "</div></section>" +
       '<section class="sec' + (k === "entertainment" ? " cinema" : "") + '"><div class="wrap">' +
         '<div class="cine-top"><div><h2>' + lines(c.title) + '</h2><p class="lede">' + esc(c.text) + "</p></div>" +
-          (pic ? '<figure class="cine-pic" style="margin:0">' + img(pic, c.caption || CATS[k]) + (c.caption ? "<figcaption>" + esc(c.caption) + "</figcaption>" : "") + "</figure>" : "") +
+          (reelHTML(k, c, list) || (pic ? '<figure class="cine-pic" style="margin:0">' + img(pic, c.caption || CATS[k]) + (c.caption ? "<figcaption>" + esc(c.caption) + "</figcaption>" : "") + "</figure>" : "")) +
         "</div>" +
         ((c.points || []).length ? '<div class="points">' + c.points.map(function (pt) {
           return "<div><h3>" + esc(pt.title) + "</h3><p>" + esc(pt.text) + "</p></div>";
@@ -126,10 +126,61 @@
           return '<a class="tile" href="#/' + x + '"><div class="ph">' + img(ref(s.hero), CATS[x]) + '</div><div class="tile-cap"><h2>' + esc(CATS[x]) + '</h2><span class="en">' + esc(s.name_en || "") + '</span></div></a>';
         }).join("") + "</div></div></section>" +
       wayOut([["#/", "回到首頁"]]);
+    startReel();
     document.title = CATS[k] + "｜" + (SITE.name_zh || "") + " NOWxNOW";
     window.scrollTo(0, 0);
     main.focus({ preventScroll: true });
     onScroll();
+  }
+
+  // sector page: fast-cycling reel of signature images from this category
+  var reelTimer = null;
+  function reelHTML(k, c, list) {
+    var frames = [], per = Math.max(2, Math.ceil(16 / Math.max(1, list.length)));
+    list.forEach(function (p) {
+      gallery(p).slice(0, per).forEach(function (u) { frames.push({ u: u, p: p }); });
+    });
+    if (c.image) frames.unshift({ u: ref(c.image), p: null, cap: c.caption });
+    frames = frames.filter(function (f) { return f.u; }).slice(0, 16);
+    if (!frames.length) return "";
+    return '<figure class="cine-pic reel" style="margin:0" aria-label="' + esc(CATS[k]) + '作品輪播">' +
+      frames.map(function (f, i) {
+        var cap = f.p ? f.p.title + (f.p.year ? "　" + f.p.year : "") : (f.cap || "");
+        return '<a class="reel-f' + (i === 0 ? " on" : "") + '" href="' + (f.p ? link(f.p) : "#/works") + '" data-cap="' + esc(cap) + '">' +
+          '<img src="' + esc(f.u) + '" alt="' + esc(cap) + '"' + (i < 2 ? "" : ' loading="lazy"') + ' decoding="async"></a>';
+      }).join("") +
+      '<span class="reel-flash" aria-hidden="true"></span>' +
+      '<figcaption class="reel-cap">' + esc(frames[0].p ? frames[0].p.title + (frames[0].p.year ? "　" + frames[0].p.year : "") : (frames[0].cap || "")) + "</figcaption>" +
+      '<span class="reel-bar" aria-hidden="true"><i></i></span><span class="reel-count" aria-hidden="true">01 / ' + String(frames.length).padStart(2, "0") + "</span></figure>";
+  }
+  function startReel() {
+    clearTimeout(reelTimer);
+    var box = main.querySelector(".reel");
+    if (!box) return;
+    var fs = box.querySelectorAll(".reel-f"), cap = box.querySelector(".reel-cap"), cnt = box.querySelector(".reel-count"), bar = box.querySelector(".reel-bar i");
+    if (fs.length < 2) return;
+    var i = 0, dur = 1600, paused = false;
+    var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (still) dur = 3500;
+    box.addEventListener("mouseenter", function () { paused = true; });
+    box.addEventListener("mouseleave", function () { paused = false; });
+    function step() {
+      if (!document.body.contains(box)) return;
+      if (!paused) {
+        fs[i].classList.remove("on");
+        i = (i + 1) % fs.length;
+        fs[i].classList.add("on");
+        fs[i].style.setProperty("--dx", (Math.random() * 6 - 3).toFixed(1) + "%");
+        fs[i].style.setProperty("--dy", (Math.random() * 6 - 3).toFixed(1) + "%");
+        cap.textContent = fs[i].getAttribute("data-cap");
+        cnt.textContent = String(i + 1).padStart(2, "0") + " / " + String(fs.length).padStart(2, "0");
+        if (!still) { box.classList.remove("flash"); void box.offsetWidth; box.classList.add("flash"); }
+        bar.style.width = ((i + 1) / fs.length * 100) + "%";
+      }
+      reelTimer = setTimeout(step, dur);
+    }
+    bar.style.width = (1 / fs.length * 100) + "%";
+    reelTimer = setTimeout(step, dur);
   }
 
   function wayOut(links) {
@@ -425,6 +476,7 @@
   // ---------- router ----------
   function route() {
     hidePeek();
+    clearTimeout(reelTimer);
     var parts = location.hash.replace(/^#\/?/, "").split("/");
     var section = parts[0] === "cinema" ? "entertainment" : parts[0];
     var current = section;

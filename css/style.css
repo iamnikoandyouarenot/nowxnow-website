@@ -370,3 +370,19 @@ html.intro-on body{overflow:hidden}
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
+
+/* ---------- sector reel (fast slideshow) ---------- */
+.reel{display:block}
+.reel-f{position:absolute;inset:0;opacity:0;transition:opacity .45s ease;z-index:0}
+.reel-f.on{opacity:1;z-index:1}
+.reel-f img{width:100%;height:100%;object-fit:cover;transform:scale(1.14) translate(var(--dx,0),var(--dy,0));transition:transform 2.2s cubic-bezier(.2,.7,.2,1)}
+.reel-f.on img{transform:scale(1.02) translate(0,0)}
+.reel::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.65));}
+.reel-flash{position:absolute;inset:0;z-index:3;pointer-events:none;background:#fff;opacity:0;mix-blend-mode:overlay}
+.reel.flash .reel-flash{animation:reelFlash .5s ease-out}
+@keyframes reelFlash{0%{opacity:.55}100%{opacity:0}}
+.reel-cap{z-index:4}
+.reel-count{position:absolute;right:16px;bottom:12px;z-index:4;font-size:12px;letter-spacing:.12em;color:rgba(255,255,255,.75);font-variant-numeric:tabular-nums}
+.reel-bar{position:absolute;left:0;right:0;bottom:0;height:2px;z-index:4;background:rgba(255,255,255,.15)}
+.reel-bar i{display:block;height:100%;width:0;background:var(--bronze);transition:width .45s ease}
+@media (prefers-reduced-motion:reduce){.reel-f img,.reel-f.on img{transform:none;transition:none}.reel-f{transition:opacity .2s}}
