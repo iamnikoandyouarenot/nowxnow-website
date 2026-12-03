@@ -76,6 +76,7 @@
         return '<div class="slide' + (i === 0 ? " on" : "") + '" data-cap="' + esc(cap) + '" data-href="' + (s.p ? link(s.p) : "") + '">' + img(s.url, s.p ? s.p.title : "", i === 0) + "</div>";
       }).join("") +
       '<div class="hero-copy"><div>' +
+        (SITE.slogan ? '<p class="hero-slogan">' + esc(SITE.slogan) + "</p>" : "") +
         "<h1>" + lines(h.title || SITE.tagline) + "</h1>" +
         (h.sub ? '<p class="sub">' + esc(h.sub) + "</p>" : "") +
         '<div class="ctas"><a class="btn fill" href="#/works">看作品</a><a class="btn" href="#/entertainment">娛樂空間</a></div>' +
@@ -508,7 +509,7 @@
     }
     el.addEventListener("click", end);
     document.addEventListener("keydown", end, { once: true });
-    setTimeout(end, 1900);
+    setTimeout(end, 2700);
   })();
 
   window.addEventListener("hashchange", route);

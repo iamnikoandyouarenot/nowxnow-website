@@ -8,6 +8,7 @@ window.SITE = {
   "name_zh": "現現設計",
   "name_en": "NOWxNOW Design Studio",
   "company": "現現設計室內裝修有限公司",
+  "slogan": "Imagine it. See it.",
   "seo_title": "影城電影院設計・醫美診所設計・商業空間・娛樂空間・工業空間｜台北・新北",
   "tagline": "建築、室內裝修與娛樂空間設計",
   "intro": true,

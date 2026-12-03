@@ -397,3 +397,8 @@ a.film-f:hover span{opacity:1}
 @keyframes filmGrain{0%{background-position:0 0}25%{background-position:-40px 20px}50%{background-position:30px -30px}75%{background-position:-20px -10px}100%{background-position:10px 30px}}
 @keyframes filmFlicker{0%,100%{opacity:.12}47%{opacity:.12}50%{opacity:.2}53%{opacity:.1}}
 @media (prefers-reduced-motion:reduce){.film-track,.film::before,.film::after,.film-grain{animation:none}.film-strip{overflow-x:auto}.film-ghost{display:none}}
+
+/* ---------- slogan ---------- */
+.intro-in .intro-slogan{margin-top:34px;font-family:"Archivo",sans-serif;font-size:clamp(20px,2.4vw,30px);font-weight:300;letter-spacing:.08em;color:#fff;opacity:0;animation:introSlogan .9s .7s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes introSlogan{from{opacity:0;transform:translateY(8px);letter-spacing:.2em}to{opacity:1;transform:none;letter-spacing:.08em}}
+.hero-slogan{margin:0 0 18px;font-family:"Archivo",sans-serif;font-size:clamp(13px,1.1vw,16px);font-weight:400;letter-spacing:.22em;text-transform:none;color:var(--bronze)}
