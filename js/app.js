@@ -12,7 +12,7 @@
   var topbar = document.querySelector(".topbar");
   var heroTimer = null;
   var filter = "all";
-  var view = "list";
+  var view = "grid";
   var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -91,7 +91,7 @@
       var s = SECTORS[k];
       return '<a class="tile" href="#/' + k + '"><div class="ph">' + img(ref(s.hero), CATS[k]) + "</div>" +
         '<div class="tile-cap"><h2>' + esc(CATS[k]) + '</h2><span class="en">' + esc(s.name_en || "") + "</span>" +
-        '<span class="n">' + inCat(k).length + " 件作品</span></div></a>";
+        "</div></a>";
     }).join("") + "</div></div></section>";
   }
 
@@ -117,7 +117,7 @@
       '<section class="sec others"><div class="wrap"><div class="head"><h2>其他領域</h2></div><div class="tiles two">' +
         sectorKeys().filter(function (x) { return x !== k; }).map(function (x) {
           var s = SECTORS[x];
-          return '<a class="tile" href="#/' + x + '"><div class="ph">' + img(ref(s.hero), CATS[x]) + '</div><div class="tile-cap"><h2>' + esc(CATS[x]) + '</h2><span class="en">' + esc(s.name_en || "") + '</span><span class="n">' + inCat(x).length + " 件作品</span></div></a>";
+          return '<a class="tile" href="#/' + x + '"><div class="ph">' + img(ref(s.hero), CATS[x]) + '</div><div class="tile-cap"><h2>' + esc(CATS[x]) + '</h2><span class="en">' + esc(s.name_en || "") + '</span></div></a>';
         }).join("") + "</div></div></section>" +
       wayOut([["#/", "回到首頁"]]);
     document.title = CATS[k] + "｜" + (SITE.name_zh || "") + " NOWxNOW";
@@ -195,7 +195,7 @@
     var btns = '<li><button type="button" data-f="all" aria-pressed="' + (filter === "all") + '">全部<span class="n">' + ALL.length + "</span></button></li>" +
       CAT_KEYS.map(function (k) {
         var n = ALL.filter(function (p) { return p.category === k; }).length;
-        return n ? '<li><button type="button" data-f="' + k + '" aria-pressed="' + (filter === k) + '">' + esc(CATS[k]) + '<span class="n">' + n + "</span></button></li>" : "";
+        return n ? '<li><button type="button" data-f="' + k + '" aria-pressed="' + (filter === k) + '">' + esc(CATS[k]) + "</button></li>" : "";
       }).join("");
     return '<section class="sec" id="works" style="padding-top:0"><div class="wrap">' +
       '<div class="head"><h2>全部作品 <span class="en">Works ' + (SITE.since || "") + "–" + new Date().getFullYear() + "</span></h2>" +
@@ -403,7 +403,7 @@
       document.getElementById("footMark").outerHTML = '<img class="logo-foot" src="' + esc(SITE.logoOnLight) + '" alt="NOWxNOW Interiors">';
     }
     var c = SITE.contact || {};
-    document.getElementById("footInfo").innerHTML = "<strong>" + esc(SITE.company) + "</strong>" + (SITE.team ? "　" + esc(SITE.team) : "") + "<br>" +
+    document.getElementById("footInfo").innerHTML = "<strong>" + esc(SITE.company) + "</strong>" + (typeof SITE.team === "string" ? "　" + esc(SITE.team) : "") + "<br>" +
       esc(c.address || "") + "<br>" +
       [c.phone ? "電話 " + c.phone : "", c.fax ? "傳真 " + c.fax : "", c.email].filter(Boolean).map(esc).join("　") + "<br>" +
       (c.taxid ? "統一編號 " + esc(c.taxid) + "　" : "") + "© " + (SITE.since ? SITE.since + "–" : "") + new Date().getFullYear() + " " + esc(SITE.name_en);

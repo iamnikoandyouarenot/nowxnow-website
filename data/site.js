@@ -6,19 +6,19 @@
 // logo：深色背景用的 Logo（網站上方）；logoOnLight：淺色背景用的 Logo（頁尾）；留空就用文字版
 window.SITE = {
   "name_zh": "現現設計",
-  "name_en": "NOWxNOW Interior Design",
+  "name_en": "NOWxNOW Design Studio",
   "company": "現現設計室內裝修有限公司",
   "tagline": "建築、室內裝修與娛樂空間設計",
   "intro": true,
   "about": [
-    "現現設計（NOWxNOW Interior Design）前身為 2004 年創立的渥可設計（Taiwanwalk Design）。團隊在 BIM 還不是營建業熱門名詞之前，就已經用三維模型整合設計與施工，二十多年來累積影城、商場、辦公、醫療、飯店、住宅與廠房等各類型專案。",
+    "現現設計（NOWxNOW Design Studio）前身為 2004 年創立的渥可設計（Taiwanwalk Design）。團隊在 BIM 還不是營建業熱門名詞之前，就已經用三維模型整合設計與施工，二十多年來累積影城、商場、辦公、醫療、飯店、住宅與廠房等各類型專案。",
     "我們擅長在有限的時程裡處理複雜條件：既有建築改裝、機電與結構介面、帷幕與立面構造、施工圖整合，以及需要同時滿足營運、法規與觀眾體驗的影城空間。",
     "「現現」是兩個當下的交會：一個是業主此刻的需求，一個是空間落成後每天被使用的日常。設計的工作，是讓這兩個當下對得上。"
   ],
   "services": [
     {
-      "title": "建築師事務所",
-      "text": "廠房、廠辦、住宅與透天建築的規劃設計及建照申請。"
+      "title": "建築規劃設計",
+      "text": "廠房、廠辦、住宅與透天建築的規劃設計，以及建照申請的整合。"
     },
     {
       "title": "室內裝修工程",
@@ -85,11 +85,11 @@ window.SITE = {
   ],
   "logo": "images/logo-light.svg",
   "hero": {
-    "title": "建築、室內與娛樂空間，\n一個團隊整合到底。",
+    "title": "從建築到空間，\n從空間到體驗。",
     "sub": "現現設計　建築規劃、室內裝修與娛樂空間設計　自 2004 年",
     "slides": [
-      "cmk-ximen/05.jpg",
       "farmalite-taiwan/01.jpg",
+      "cmk-ximen/05.jpg",
       "hotel-ed/01.jpg",
       "syntrend/01.jpg",
       "t-hub-studio/photo-01.jpg",
