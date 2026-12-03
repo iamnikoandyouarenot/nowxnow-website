@@ -310,7 +310,8 @@ body.inner .p-title .back{display:none}
 .wayout .wrap{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
 .wayout .btn{padding:16px 30px;font-size:15px}
 .others{padding-bottom:0}
-.tiles.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tiles.two{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sectors-home .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
 .tiles.two .ph{aspect-ratio:16/10}
 
 /* ---------- opening (logo on black, then the curtain lifts) ---------- */
@@ -329,7 +330,7 @@ html.intro-on body{overflow:hidden}
   .points{grid-template-columns:repeat(2,minmax(0,1fr))}
   .legacy{grid-template-columns:1fr}
   .bio,.bio-cols,.team{grid-template-columns:1fr}
-  .tiles{grid-template-columns:1fr}
+  .tiles,.sectors-home .tiles{grid-template-columns:1fr}
   .tcards{grid-template-columns:1fr}
   .tcard{min-height:0}
   .tile .ph{aspect-ratio:16/10}
@@ -353,7 +354,7 @@ html.intro-on body{overflow:hidden}
 @media (max-width:560px){
   .brand-name{display:none}
   .hero h1{font-size:25px}
-  .nav{gap:10px}.nav a{font-size:13px;letter-spacing:.02em;white-space:nowrap}
+  .nav{gap:8px}.nav a{font-size:12px;letter-spacing:.02em;white-space:nowrap}
   .topbar{gap:10px}
   .up{width:34px;height:34px;margin-right:4px;font-size:16px}
   body.inner .brand .logo-img{height:32px}

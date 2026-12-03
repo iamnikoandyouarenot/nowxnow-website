@@ -115,7 +115,7 @@
         }).join("") + "</div>" : "") +
         founderHTML(c.founder) +
       "</div></section>" +
-      '<section class="sec"><div class="wrap"><div class="head"><h2>' + esc(CATS[k]) + '作品 <span class="en">' + list.length + "</span></h2></div>" +
+      '<section class="sec"><div class="wrap"><div class="head"><h2>' + esc(CATS[k]) + '作品</h2></div>' +
         '<div class="grid">' + list.map(card).join("") + "</div></div></section>" +
       '<section class="sec others"><div class="wrap"><div class="head"><h2>其他領域</h2></div><div class="tiles two">' +
         sectorKeys().filter(function (x) { return x !== k; }).map(function (x) {
