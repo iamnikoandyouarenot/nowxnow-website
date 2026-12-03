@@ -1,6 +1,9 @@
 /* 現現設計 NOWxNOW — site script (no build step, no dependencies) */
 (function () {
   "use strict";
+  // reload always starts at the top of the page (browsers otherwise restore the old scroll spot)
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  window.addEventListener("load", function () { window.scrollTo(0, 0); });
   var SITE = window.SITE || {};
   var GALLERY = window.GALLERY || {};
   var CATS = SITE.categories || {};
