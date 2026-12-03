@@ -180,7 +180,7 @@ window.SITE = {
         },
         {
           "name": "宏匯內湖 T-HUB",
-          "note": "新媒體攝影棚（LED 背景牆、綠幕棚），2020",
+          "note": "米斯新媒體攝影棚（LED 背景牆、綠幕棚），2020",
           "link": "t-hub-studio"
         }
       ],
