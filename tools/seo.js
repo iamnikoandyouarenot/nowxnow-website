@@ -9,8 +9,8 @@ const esc = s => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").re
 const CATS = S.categories || {};
 const byCat = {};
 P.forEach(p => (byCat[p.category] = byCat[p.category] || []).push(p));
-let html = `<article class="seo-static">\n<h1>${esc(S.name_zh)} ${esc(S.name_en)}｜建築設計・室內設計・影城娛樂空間・醫療診所設計</h1>\n` +
-  `<p>${esc(S.company)}，位於新北市新莊，自 ${esc(S.since)} 年起投入建築與室內設計。服務項目：建築規劃設計、室內設計與裝修工程、影城與娛樂空間規劃、醫美與牙醫診所等醫療空間設計、商場與商業空間、BIM 整合設計與施工圖。</p>\n`;
+let html = `<article class="seo-static">\n<h1>${esc(S.name_zh)} ${esc(S.name_en)}｜電影院影城設計・醫美診所設計・商業空間・娛樂空間・工業空間</h1>\n` +
+  `<p>${esc(S.company)}，服務台北市、新北市，自 ${esc(S.since)} 年起投入建築與室內設計。專長：電影院與影城設計、醫美診所與牙醫診所設計、商業空間與商場設計、娛樂空間設計、工業空間（廠房、廠辦）建築設計，以及室內裝修工程與 BIM 整合設計。</p>\n`;
 Object.keys(byCat).forEach(k => {
   html += `<section><h2>${esc(CATS[k] || k)}作品</h2><ul>\n` +
     byCat[k].map(p => `<li><a href="#/work/${encodeURIComponent(p.id)}">${esc(p.title)}</a>（${esc([p.location, p.year].filter(Boolean).join("，"))}）${p.summary ? "：" + esc(String(p.summary).split("\n")[0]) : ""}</li>`).join("\n") +
@@ -26,8 +26,8 @@ const ld = {
   "foundingDate": S.since,
   "address": { "@type": "PostalAddress", "streetAddress": "新北大道四段179號5F-6", "addressLocality": "新莊區",
     "addressRegion": "新北市", "addressCountry": "TW" },
-  "areaServed": ["台北市", "新北市", "台灣"],
-  "knowsAbout": ["建築設計", "室內設計", "室內裝修", "影城設計", "電影院設計", "娛樂空間設計", "醫美診所設計", "牙醫診所設計", "商業空間設計", "BIM"],
+  "areaServed": ["台北市", "新北市"],
+  "knowsAbout": ["電影院設計", "影城設計", "醫美診所設計", "診所設計", "商業空間設計", "娛樂空間設計", "工業空間設計", "廠房設計", "廠辦設計", "室內設計", "建築設計", "BIM"],
   "founder": { "@type": "Person", "name": "李可恒 Niko Lee" }
 };
 let idx = fs.readFileSync(path.join(root, "index.html"), "utf8");
