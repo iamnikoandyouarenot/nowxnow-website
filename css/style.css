@@ -418,3 +418,12 @@ a.film-f:hover span{opacity:1}
 .hero-slogan .sl-b{animation:slReveal .9s .9s cubic-bezier(.7,0,.2,1) both}
 @media (max-width:560px){.slogan .sl-a{-webkit-text-stroke-width:1px}}
 @media (prefers-reduced-motion:reduce){.slogan .sl-a,.slogan .sl-b,.slogan .sl-b::after{animation:none!important;opacity:1!important;clip-path:none!important}}
+
+/* ---------- pull-to-refresh (home-screen app) ---------- */
+.ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) - 44px);z-index:200;transform:translate(-50%,0);opacity:0;
+  display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(20,20,20,.9);color:var(--ink);
+  font-size:13px;letter-spacing:.06em;box-shadow:0 4px 18px rgba(0,0,0,.4);transition:transform .25s ease,opacity .25s ease;pointer-events:none}
+.ptr-ic{display:inline-block;color:var(--bronze);transition:transform .2s}
+.ptr.ready .ptr-ic{transform:rotate(180deg)}
+.ptr.loading .ptr-ic{animation:ptrSpin .7s linear infinite}
+@keyframes ptrSpin{to{transform:rotate(360deg)}}

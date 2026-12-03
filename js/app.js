@@ -514,4 +514,38 @@
 
   window.addEventListener("hashchange", route);
   route();
+
+  // pull-to-refresh for the home-screen app (standalone mode has no browser reload gesture)
+  (function () {
+    var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
+    if (!standalone || !("ontouchstart" in window)) return;
+    var ind = document.createElement("div");
+    ind.className = "ptr"; ind.innerHTML = '<span class="ptr-ic">↓</span><span class="ptr-tx">下拉重新整理</span>';
+    document.body.appendChild(ind);
+    var y0 = null, dy = 0, TH = 80;
+    function blocked() { return document.documentElement.classList.contains("intro-on") || document.body.classList.contains("lb-open"); }
+    window.addEventListener("touchstart", function (e) {
+      y0 = (window.scrollY <= 0 && !blocked() && e.touches.length === 1) ? e.touches[0].clientY : null; dy = 0;
+    }, { passive: true });
+    window.addEventListener("touchmove", function (e) {
+      if (y0 === null) return;
+      dy = e.touches[0].clientY - y0;
+      if (dy <= 0 || window.scrollY > 0) { ind.style.transform = ""; ind.classList.remove("ready"); return; }
+      var d = Math.min(dy * 0.5, 110);
+      ind.style.transform = "translate(-50%," + d + "px)";
+      ind.style.opacity = Math.min(1, d / 50);
+      var ready = d >= TH * 0.75;
+      ind.classList.toggle("ready", ready);
+      ind.querySelector(".ptr-tx").textContent = ready ? "放開重新整理" : "下拉重新整理";
+    }, { passive: true });
+    window.addEventListener("touchend", function () {
+      if (y0 === null) return;
+      if (ind.classList.contains("ready")) {
+        ind.classList.add("loading"); ind.querySelector(".ptr-tx").textContent = "重新整理中…";
+        ind.style.transform = "translate(-50%,60px)";
+        setTimeout(function () { location.reload(); }, 150);
+      } else { ind.style.transform = ""; ind.style.opacity = 0; }
+      y0 = null;
+    }, { passive: true });
+  })();
 })();
