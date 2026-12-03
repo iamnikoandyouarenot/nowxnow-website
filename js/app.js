@@ -133,7 +133,7 @@
     onScroll();
   }
 
-  // sector page: fast-cycling reel of signature images from this category
+  // sector page: continuous horizontal film strip with a faint double-exposure layer (montage)
   var reelTimer = null;
   function reelHTML(k, c, list) {
     var frames = [], per = Math.max(2, Math.ceil(16 / Math.max(1, list.length)));
@@ -142,46 +142,21 @@
     });
     if (c.image) frames.unshift({ u: ref(c.image), p: null, cap: c.caption });
     frames = frames.filter(function (f) { return f.u; }).slice(0, 16);
-    if (!frames.length) return "";
-    return '<figure class="cine-pic reel" style="margin:0" aria-label="' + esc(CATS[k]) + '作品輪播">' +
-      frames.map(function (f, i) {
+    if (frames.length < 2) return "";
+    function strip(cls, list2, links) {
+      var one = list2.map(function (f) {
         var cap = f.p ? f.p.title + (f.p.year ? "　" + f.p.year : "") : (f.cap || "");
-        return '<a class="reel-f' + (i === 0 ? " on" : "") + '" href="' + (f.p ? link(f.p) : "#/works") + '" data-cap="' + esc(cap) + '">' +
-          '<img src="' + esc(f.u) + '" alt="' + esc(cap) + '"' + (i < 2 ? "" : ' loading="lazy"') + ' decoding="async"></a>';
-      }).join("") +
-      '<span class="reel-flash" aria-hidden="true"></span>' +
-      '<figcaption class="reel-cap">' + esc(frames[0].p ? frames[0].p.title + (frames[0].p.year ? "　" + frames[0].p.year : "") : (frames[0].cap || "")) + "</figcaption>" +
-      '<span class="reel-bar" aria-hidden="true"><i></i></span><span class="reel-count" aria-hidden="true">01 / ' + String(frames.length).padStart(2, "0") + "</span></figure>";
-  }
-  function startReel() {
-    clearTimeout(reelTimer);
-    var box = main.querySelector(".reel");
-    if (!box) return;
-    var fs = box.querySelectorAll(".reel-f"), cap = box.querySelector(".reel-cap"), cnt = box.querySelector(".reel-count"), bar = box.querySelector(".reel-bar i");
-    if (fs.length < 2) return;
-    var i = 0, dur = 1600, paused = false;
-    var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (still) dur = 3500;
-    box.addEventListener("mouseenter", function () { paused = true; });
-    box.addEventListener("mouseleave", function () { paused = false; });
-    function step() {
-      if (!document.body.contains(box)) return;
-      if (!paused) {
-        fs[i].classList.remove("on");
-        i = (i + 1) % fs.length;
-        fs[i].classList.add("on");
-        fs[i].style.setProperty("--dx", (Math.random() * 6 - 3).toFixed(1) + "%");
-        fs[i].style.setProperty("--dy", (Math.random() * 6 - 3).toFixed(1) + "%");
-        cap.textContent = fs[i].getAttribute("data-cap");
-        cnt.textContent = String(i + 1).padStart(2, "0") + " / " + String(fs.length).padStart(2, "0");
-        if (!still) { box.classList.remove("flash"); void box.offsetWidth; box.classList.add("flash"); }
-        bar.style.width = ((i + 1) / fs.length * 100) + "%";
-      }
-      reelTimer = setTimeout(step, dur);
+        var inner = '<img src="' + esc(f.u) + '" alt="' + (links ? esc(cap) : "") + '" decoding="async">' + (links ? "<span>" + esc(cap) + "</span>" : "");
+        return links ? '<a class="film-f" href="' + (f.p ? link(f.p) : "#/works") + '">' + inner + "</a>" : '<i class="film-f">' + inner + "</i>";
+      }).join("");
+      return '<div class="' + cls + '"' + (links ? "" : ' aria-hidden="true"') + '><div class="film-track" style="--dur:' + (list2.length * 5) + 's">' + one + one + "</div></div>";
     }
-    bar.style.width = (1 / fs.length * 100) + "%";
-    reelTimer = setTimeout(step, dur);
+    var ghost = frames.slice(Math.floor(frames.length / 2)).concat(frames.slice(0, Math.floor(frames.length / 2))).reverse();
+    return '<figure class="cine-pic film" style="margin:0" aria-label="' + esc(CATS[k]) + '作品片段">' +
+      strip("film-strip", frames, true) + strip("film-strip film-ghost", ghost, false) +
+      '<span class="film-grain" aria-hidden="true"></span></figure>';
   }
+  function startReel() {}
 
   function wayOut(links) {
     return '<nav class="wayout" aria-label="返回"><div class="wrap">' + links.map(function (l, i) {

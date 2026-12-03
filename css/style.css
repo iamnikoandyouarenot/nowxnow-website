@@ -371,18 +371,29 @@ html.intro-on body{overflow:hidden}
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
 
-/* ---------- sector reel (fast slideshow) ---------- */
-.reel{display:block}
-.reel-f{position:absolute;inset:0;opacity:0;transition:opacity .45s ease;z-index:0}
-.reel-f.on{opacity:1;z-index:1}
-.reel-f img{width:100%;height:100%;object-fit:cover;transform:scale(1.14) translate(var(--dx,0),var(--dy,0));transition:transform 2.2s cubic-bezier(.2,.7,.2,1)}
-.reel-f.on img{transform:scale(1.02) translate(0,0)}
-.reel::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.65));}
-.reel-flash{position:absolute;inset:0;z-index:3;pointer-events:none;background:#fff;opacity:0;mix-blend-mode:overlay}
-.reel.flash .reel-flash{animation:reelFlash .5s ease-out}
-@keyframes reelFlash{0%{opacity:.55}100%{opacity:0}}
-.reel-cap{z-index:4}
-.reel-count{position:absolute;right:16px;bottom:12px;z-index:4;font-size:12px;letter-spacing:.12em;color:rgba(255,255,255,.75);font-variant-numeric:tabular-nums}
-.reel-bar{position:absolute;left:0;right:0;bottom:0;height:2px;z-index:4;background:rgba(255,255,255,.15)}
-.reel-bar i{display:block;height:100%;width:0;background:var(--bronze);transition:width .45s ease}
-@media (prefers-reduced-motion:reduce){.reel-f img,.reel-f.on img{transform:none;transition:none}.reel-f{transition:opacity .2s}}
+/* ---------- sector film strip (continuous marquee + montage) ---------- */
+.film{display:block;background:transparent;aspect-ratio:16/10}
+.film::before,.film::after{content:"";position:absolute;left:0;right:0;height:9%;z-index:3;pointer-events:none;
+  background:radial-gradient(circle at 50% 50%,#2a2a2a 0 38%,transparent 40%) 0 50%/22px 100% repeat-x,#0b0b0b;
+  animation:filmHoles 1.2s linear infinite;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.film::before{top:7%}.film::after{bottom:7%}
+@keyframes filmHoles{to{background-position:-22px 50%,0 0}}
+.film-strip{position:absolute;left:0;right:0;top:16%;bottom:16%;background:#0b0b0b;overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.film-track{display:flex;gap:8px;height:100%;width:max-content;animation:filmRun var(--dur,60s) linear infinite}
+.film:hover .film-track{animation-play-state:paused}
+@keyframes filmRun{to{transform:translateX(-50%)}}
+.film-f{position:relative;flex:none;height:100%;aspect-ratio:3/2;overflow:hidden;display:block}
+.film-f img{width:100%;height:100%;object-fit:cover;filter:saturate(.75) contrast(1.05) brightness(.9);transition:filter .5s,transform .8s}
+.film-f span{position:absolute;left:10px;bottom:8px;font-size:12px;letter-spacing:.06em;color:#fff;opacity:0;transition:opacity .3s;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+a.film-f:hover img{filter:none;transform:scale(1.04)}
+a.film-f:hover span{opacity:1}
+.film-ghost{z-index:2;pointer-events:none;opacity:.16;mix-blend-mode:screen}
+.film-ghost .film-track{animation-direction:reverse;animation-duration:calc(var(--dur,60s) * 1.6)}
+.film-ghost img{filter:grayscale(1) contrast(1.3)}
+.film-grain{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:.12;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:filmGrain .5s steps(4) infinite,filmFlicker 3.2s ease-in-out infinite}
+@keyframes filmGrain{0%{background-position:0 0}25%{background-position:-40px 20px}50%{background-position:30px -30px}75%{background-position:-20px -10px}100%{background-position:10px 30px}}
+@keyframes filmFlicker{0%,100%{opacity:.12}47%{opacity:.12}50%{opacity:.2}53%{opacity:.1}}
+@media (prefers-reduced-motion:reduce){.film-track,.film::before,.film::after,.film-grain{animation:none}.film-strip{overflow-x:auto}.film-ghost{display:none}}
