@@ -209,7 +209,7 @@
 
   function studioHTML() {
     var yrs = SITE.since ? (new Date().getFullYear() - (+SITE.since)) : 0;
-    var facts = [[SITE.since, "創立，渥可設計時期起算"], [yrs ? yrs + "+" : "", "年設計與施工經驗"],
+    var facts = [[SITE.since, "年起投入設計實務"], [yrs ? yrs + "+" : "", "年設計與施工經驗"],
       [String(ALL.length), "件代表作品"], [String((SITE.services || []).length), "項專業服務"]].filter(function (f) { return f[0]; });
     return '<section class="sec" id="about"><div class="wrap">' +
       '<div class="head"><h2>關於現現 <span class="en">Studio</span></h2></div>' +
