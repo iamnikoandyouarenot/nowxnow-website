@@ -90,6 +90,7 @@ window.SITE = {
     "sub": "現現設計　建築規劃、室內裝修與娛樂空間設計　自 2004 年",
     "slides": [
       "new-2026/01.jpg",
+      "cmk-taoyuan/01.jpg",
       "farmalite-taiwan/01.jpg",
       "cmk-ximen/05.jpg",
       "hotel-ed/01.jpg",
