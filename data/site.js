@@ -181,7 +181,7 @@ window.SITE = {
         },
         {
           "name": "宏匯內湖 T-HUB",
-          "note": "Makee Studio（LED 背景牆、綠幕棚），2020",
+          "note": "Makee Studio新媒體攝影棚（LED 背景牆、綠幕棚），2020",
           "link": "t-hub-studio"
         }
       ],
