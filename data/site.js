@@ -111,9 +111,9 @@ window.SITE = {
     },
     "medical": {
       "name_en": "Healthcare",
-      "hero": "yuanchen-clinic/01.jpg",
-      "image": "weiren-dental/42.jpg",
-      "caption": "板橋偉仁牙醫診所，2018",
+      "hero": "weiren-dental/42.jpg",
+      "image": "yuanchen-clinic/01.jpg",
+      "caption": "元晨診所 忠孝店，2019",
       "title": "讓人安心的空間，\n是醫療品質的一部分。",
       "text": "走進診所的那一刻，病人就開始判斷這裡值不值得信任。醫療空間要同時照顧兩種人：需要安心與隱私的病人，以及需要效率與安全的醫護團隊。從醫美、生髮、牙科診所到大型醫院，現現設計把診療流程、設備與法規，和空間的氛圍一起設計。",
       "points": [
