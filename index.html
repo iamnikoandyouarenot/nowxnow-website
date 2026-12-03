@@ -20,7 +20,25 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261203z">
+<style id="nx-hold">body{visibility:hidden}html{background:#161717}</style>
+<script>
+/* Always-fresh assets: CSS/JS are fetched with cache:"no-cache", so the browser re-checks
+   them on every page load (a quick 304 when unchanged). A normal reload shows new content —
+   no version numbers to bump, no Ctrl+Shift+R. Falls back to plain tags if fetch fails. */
+window.NX_LOAD = function (url) {
+  return fetch(url, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw r.status; return r.text(); });
+};
+(function () {
+  function show() { var h = document.getElementById("nx-hold"); if (h) h.remove(); }
+  NX_LOAD("css/style.css").then(function (css) {
+    var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st); show();
+  }).catch(function () {
+    var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "css/style.css?t=" + Date.now();
+    l.onload = show; document.head.appendChild(l);
+  });
+  setTimeout(show, 4000);
+})();
+</script>
 </head>
 <body>
 <div class="intro" id="intro" hidden><div class="intro-in"><img src="images/logo-light.svg" alt="NOWxNOW Interiors"><p>現現設計　NOWxNOW Design Studio</p></div></div>
@@ -58,9 +76,18 @@
   <p class="lb-count"></p>
 </div>
 
-<script src="data/site.js?v=20261203z"></script>
-<script src="data/projects.js?v=20261203z"></script>
-<script src="data/gallery.js?v=20261203z"></script>
-<script src="js/app.js?v=20261203z"></script>
+<script>
+(function () {
+  var files = ["data/site.js", "data/projects.js", "data/gallery.js", "js/app.js"];
+  function run(code) { var sc = document.createElement("script"); sc.textContent = code; document.body.appendChild(sc); }
+  function tag(i) {
+    if (i >= files.length) return;
+    var sc = document.createElement("script"); sc.src = files[i] + "?t=" + Date.now();
+    sc.onload = function () { tag(i + 1); }; document.body.appendChild(sc);
+  }
+  Promise.all(files.map(NX_LOAD)).then(function (codes) { codes.forEach(run); })
+    .catch(function () { tag(0); });
+})();
+</script>
 </body>
 </html>
