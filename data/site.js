@@ -92,11 +92,11 @@ window.SITE = {
       "new-2026/01.jpg",
       "cmk-taoyuan/01.jpg",
       "farmalite-taiwan/01.jpg",
-      "cmk-ximen/05.jpg",
+      "cmk-ximen/p01.jpg",
       "hotel-ed/01.jpg",
       "syntrend/01.jpg",
       "t-hub-studio/photo-01.jpg",
-      "cmk-ximen/03.jpg"
+      "cmk-ximen/p05.jpg"
     ]
   },
   "logoOnLight": "images/logo.svg",
@@ -152,7 +152,7 @@ window.SITE = {
     "entertainment": {
       "title": "好的娛樂空間，\n是許多條件同時成立的結果。",
       "text": "觀眾記得的是電影、演出或節目，但讓他們看得舒服、走得順暢的，是一連串看不見的安排：座位與視線、聲音與光線、進出場動線、空間氛圍，以及建築法規與樓層條件。從影城到新媒體攝影棚，現現設計以建築與室內整合的角度，把這些條件放在同一張圖上一起解決。",
-      "image": "cmk-ximen/22.jpg",
+      "image": "cmk-ximen/p03.jpg",
       "caption": "喜滿客影城 西門町，2021",
       "points": [
         {
@@ -191,7 +191,7 @@ window.SITE = {
         "text": "華納威秀是台灣最早引進國際經營模式的多廳影城品牌。在創立現現設計之前，負責人李可恒於前公司任職期間，參與了華納威秀多家影城的影廳設計，從影廳配置、座位與視線、聲學到施工圖整合。這段經驗，是我們今天規劃每一個娛樂空間的基礎。"
       },
       "name_en": "Entertainment",
-      "hero": "cmk-ximen/03.jpg"
+      "hero": "cmk-ximen/p05.jpg"
     }
   },
   "founder": {
